@@ -255,96 +255,74 @@
     box.scrollIntoView({ behavior: 'smooth' });
   }
 
-  // ───────── Campaign (Hub admins) ─────────
+  // ───────── Campaign (Hub admins): PMB first approach on WhatsApp to academies & institutions ─────────
+  // Upload the lists (the .xlsx as they are); each kind gets its own first message from the PMB number.
+  // RentMySite's owner follow-ups run from the RentMySite dashboard, not here.
   async function campaign() {
-    const o = await hub('/overview?range=all');
-    const c = S.me.settings.campaign;
-    const ap = S.me.autopilot || {};
-    body().innerHTML = `<div class="comms-card" style="border:2px solid ${ap.on ? 'var(--teal)' : 'var(--line)'}">
-        <h3>🤖 Autopilot: ${ap.on ? 'ON' : 'off'}</h3>
-        <p>${ap.on ? `<strong>${esc(ap.status || 'starting…')}</strong>` : 'Sends the personal follow-up to every owner in the list, a set number per day, starting by itself as soon as Meta approves the two templates. New uploads are picked up automatically.'}</p>
-        <div class="comms-bar">${ap.on
-          ? `<span class="meta">Sent today: ${S.me.sentToday.count || 0} / ${ap.perDay}</span><button class="btn warn small" type="button" id="cApOff">Stop autopilot</button>`
-          : `<label>Per day <input id="cApN" type="number" value="100" min="10" max="250" style="width:90px"></label><button class="btn" type="button" id="cApOn">Start autopilot</button>`}</div>
-        <p class="meta">Upload the owners file below first (step 1). Everything else is automatic.</p>
+    const d = await hub('/outreach');
+    const lists = Object.entries(d.lists || {});
+    const tpls = Object.entries(d.templates || {});
+    const tp = (st) => `<span class="pill ${st === 'approved' ? 'approved' : st === 'not created' ? 'rejected' : 'pending'}">${esc(st)}</span>`;
+    const K = ['leads', 'queued', 'sent', 'replied', 'potential', 'signed', 'optedOut', 'failed'];
+    const tot = lists.reduce((a, [, c]) => { K.forEach((k) => { a[k] = (a[k] || 0) + (c[k] || 0); }); return a; }, {});
+    const on = d.settings.autopilot;
+    const intro = 'First WhatsApp to the academies and institutions on the lists you upload, from the PMB number, written for each kind and how it runs: busy after school and on weekends, empty in the mornings. No investment from them: PMB takes 25% of what they earn. When they reply, the AI takes over and works towards the CTA; those who agree move to 🔴 Potential leads.';
+    const row = (label, c) => `<tr><td><strong>${esc(label)}</strong></td><td>${c.leads}</td><td>${c.queued}</td><td>${c.sent}</td><td>${c.replied}</td><td>${c.potential}</td><td>${c.signed}</td><td>${c.optedOut}</td><td>${c.failed}</td><td class="meta">${esc(c.template)} ${tp(d.templates[c.template] || 'not created')}</td></tr>`;
+    const table = lists.length
+      ? `<div class="table-wrap"><table><thead><tr><th>List</th><th>Centres</th><th>Queued</th><th>Sent</th><th>Replied</th><th>🔴 Potential</th><th>CTA signed</th><th>Stopped</th><th>Failed</th><th>Template</th></tr></thead><tbody>
+          ${lists.map(([label, c]) => row(label, c)).join('')}
+          <tr><td><strong>Total</strong></td><td><strong>${tot.leads}</strong></td><td>${tot.queued}</td><td>${tot.sent}</td><td>${tot.replied}</td><td><strong>${tot.potential}</strong></td><td><strong>${tot.signed}</strong></td><td>${tot.optedOut}</td><td>${tot.failed}</td><td></td></tr></tbody></table></div>`
+      : '<p class="meta">No lists uploaded yet.</p>';
+    const samples = Object.entries(d.samples || {}).map(([label, x]) => `<details><summary class="meta">First message: ${esc(label)} (e.g. ${esc(x.to)})</summary><div class="meta" style="white-space:pre-wrap;margin:.4rem 0">${esc(x.text)}</div></details>`).join('');
+    const bar = on
+      ? `<span class="meta">Sent today: ${d.sentToday} / ${d.settings.dailyCap}</span><button class="btn warn small" type="button" id="oStop">Stop</button>`
+      : `<label>Per day <input id="oDay" type="number" value="${d.settings.dailyCap}" min="10" max="250" style="width:90px"></label><button class="btn" type="button" id="oGo">▶ Start</button><span class="meta">10:00–18:00; each list starts as soon as Meta approves its template.</span>`;
+    const kinds = lists.map(([label, c]) => `<option value="${esc(c.kind)}">${esc(label)}</option>`).join('') || '<option value="abacus">Abacus &amp; Vedic Maths</option>';
+    body().innerHTML = `<div class="comms-card" style="border:2px solid ${on ? 'var(--teal)' : 'var(--line)'}">
+        <h3>🏫 PMB outreach on WhatsApp: ${on ? 'ON' : 'off'}</h3>
+        <p>${on ? `<strong>${esc(d.status)}</strong>` : intro}</p>
+        ${d.pmbNumber ? '' : '<p><span class="pill rejected">PMB_WA_PHONE_NUMBER_ID is not set in the hub .env: messages can’t go from the PMB number yet</span></p>'}
+        ${d.pausedReason ? `<p><span class="pill rejected">${esc(d.pausedReason)}</span></p>` : ''}
+        <div class="comms-bar">${bar}</div>
       </div>
+      <div class="comms-card"><h3>Lists</h3>${table}${samples}</div>
       <div class="comms-cols">
-      <div class="comms-card"><h3>1. Import leads</h3>
-        <label>CSV of the “Enq - Owner” tab (Google Sheets → File → Download → CSV)</label><div class="comms-bar"><input type="file" id="cCsv" accept=".csv"><button class="btn ghost" type="button" id="cUp">Upload</button></div>
-        <label>Or straight from the Google Sheet ${S.me.configured.sheets ? '' : '<span class="pill pending">service account not set</span>'}</label><div class="comms-bar"><input id="cTab" value="Enq - Owner"><button class="btn ghost" type="button" id="cSheet">Import</button><button class="btn ghost" type="button" id="cDnd">DND tab</button></div>
-        <label>This website's own sign-ups and leads (they have emails)</label><button class="btn ghost" type="button" id="cSite">Sync from this website</button></div>
-      <div class="comms-card"><h3>2. Message</h3>
-        <p class="meta">The first WhatsApp to someone who hasn't written in 24 h must be a template approved by Meta.</p>
-        <label>Template</label><div class="comms-bar"><select id="cTpl"><option>${esc(c.templateName)}</option></select><button class="btn ghost small" type="button" id="cLoadTpl">Load approved</button></div>
-        <pre id="cTplBody" class="meta" style="white-space:pre-wrap;max-height:150px;overflow:auto"></pre>
-        <label>What to send</label>
-        <select id="cMode"><option value="template" ${c.mode !== 'personal' ? 'selected' : ''}>The template above, same for everyone</option><option value="personal" ${c.mode === 'personal' ? 'selected' : ''}>Personal follow-up from each lead's sheet notes</option></select>
-        <div id="cPersonal" ${c.mode === 'personal' ? '' : 'hidden'}>
-          <p class="meta">Each owner's notes (size, road, address, status) give their plan and monthly figure from the RentMySite estimate, plus their Drive report link.</p>
-          <label>Template when the size is known (variables: name, when, property, plan, amount, link)</label><select id="cPlanTpl"><option>${esc(c.planTemplate || '')}</option></select>
-          <label>Template when the size is not known (variables: name, when, property)</label><select id="cHelloTpl"><option>${esc(c.helloTemplate || '')}</option></select>
-          <div class="comms-bar" style="margin-top:.6rem"><button class="btn small" type="button" id="cMakeTpl">Create the two follow-up templates for me</button><span class="meta">Submits rms_followup_plan and rms_followup_hello to Meta; approval takes minutes to hours.</span></div>
-          <div class="comms-bar" style="margin-top:.6rem"><button class="btn ghost small" type="button" id="cPreview">Preview the next 5 messages</button><span class="meta">Nothing is sent.</span></div>
-          <div id="cPreviewOut"></div>
-        </div>
-        <label>Header media link (only for templates with an image/video/PDF header)</label><input id="cHdr" value="${esc(c.headerMediaUrl)}">
-        <label>Email subject (also emailed when the lead has an email)</label><input id="cSub" value="${esc(c.emailSubject)}">
-        <label>Email text ({name}, {area}, {area_in})</label><textarea id="cBody" rows="6">${esc(c.emailBody)}</textarea>
-        <div class="comms-bar" style="margin-top:.6rem"><label>Per day <input id="cCap" type="number" value="${c.dailyCap}" style="width:90px"></label><label>Gap s <input id="cGap" type="number" value="${c.gapSec}" style="width:70px"></label><label>From <input id="cSh" type="number" value="${c.startHour}" style="width:70px"></label><label>To <input id="cEh" type="number" value="${c.endHour}" style="width:70px"></label></div>
-        <label>Never message leads whose status/remarks contain</label><input id="cSkip" value="${esc(c.skipStatuses)}">
-        <div style="margin-top:.8rem"><button class="btn" type="button" id="cSave">Save</button></div></div></div>
-      <div class="comms-card"><h3>3. Test, then send</h3>
-        <div class="comms-bar"><input id="cTestPh" placeholder="Your own WhatsApp number" style="max-width:220px"><button class="btn ghost" type="button" id="cTest">Send test to this number</button></div>
-        <p>${S.me.campaignRunning ? '<span class="pill approved">running</span>' : '<span class="pill pending">paused</span>'} · queued <strong>${o.campaign.queued}</strong> · sent <strong>${o.campaign.sent}</strong> · replied <strong>${o.campaign.replied}</strong> · failed <strong>${o.campaign.failed}</strong> · today ${S.me.sentToday.count || 0}/${c.dailyCap}</p>
-        <div class="comms-bar"><input id="cN" type="number" value="25" style="max-width:100px"><button class="btn ghost" type="button" id="cQN">Queue next N</button><button class="btn ghost" type="button" id="cQAll">Queue all eligible</button>
-          <button class="btn" type="button" id="cStart">Start sending</button><button class="btn warn" type="button" id="cStop">Pause</button><button class="btn ghost" type="button" id="cClr">Clear queue</button></div>
-        <p class="meta">Skipped automatically: DND, “not interested” and similar, and anyone already talking to us. Replies go to “Waiting for reply”, the assigned person is alerted, and the AI answers meanwhile.</p></div>`;
+      <div class="comms-card"><h3>1. Upload lists</h3>
+        <label>The Excel files as they are (several at once is fine)</label><div class="comms-bar"><input type="file" id="oFiles" accept=".xlsx,.csv" multiple><button class="btn ghost" type="button" id="oUp">Upload</button></div>
+        <p class="meta">Each centre's area, address, coach, chain, rating and remarks are kept for the AI. Branches sharing one number get one message.</p></div>
+      <div class="comms-card"><h3>2. Templates &amp; test</h3>
+        <p class="meta">Created once in the PMB WhatsApp account; Meta approves them, usually within a day.</p>
+        <div class="comms-bar"><button class="btn ghost" type="button" id="oTpl">Create templates</button></div>
+        <p class="meta">${tpls.map(([n, st]) => esc(n) + ' ' + tp(st)).join(' · ')}</p>
+        <label>Test on your own phone</label><div class="comms-bar"><select id="oKind">${kinds}</select><input id="oPh" placeholder="Your mobile number" style="max-width:200px"><button class="btn ghost" type="button" id="oTest">Send test</button></div></div>
+      </div>`;
     const re = () => window.loadComms();
     const $ = (id) => document.getElementById(id);
-    $('cApOn')?.addEventListener('click', () => run(() => hub('/campaign/autopilot', { method: 'POST', body: { perDay: +$('cApN').value } }), (r) => `Autopilot on: ${r.perDay} a day – ${r.status}`).then(re));
-    $('cApOff')?.addEventListener('click', () => run(() => hub('/campaign/autopilot/stop', { method: 'POST', body: {} }), 'Autopilot stopped').then(re));
-    $('cUp').addEventListener('click', async () => {
-      const f = $('cCsv').files[0];
-      if (!f) return toast('Choose a CSV file first', true);
-      const text = await f.text();
-      run(async () => {
-        const r = await fetch('/api/hub/import/csv?tab=' + encodeURIComponent(f.name), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'text/csv' }, body: text });
+    $('oUp').addEventListener('click', async () => {
+      const files = [...$('oFiles').files];
+      if (!files.length) return toast('Choose the Excel files first', true);
+      const msgs = [];
+      for (const f of files) {
+        const r = await fetch('/api/hub/outreach/import?file=' + encodeURIComponent(f.name), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: await f.arrayBuffer() });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || 'Upload failed');
-        return j;
-      }, (r) => `+${r.added} new, ${r.updated} updated, ${r.invalid} bad numbers`).then(re);
+        if (!r.ok) { msgs.push(`${f.name}: ${j.error || r.statusText}`); continue; }
+        const bits = [`+${j.added} new`];
+        if (j.updated) bits.push(`${j.updated} updated`);
+        if (j.duplicates) bits.push(`${j.duplicates} branches sharing a number`);
+        if (j.noPhone) bits.push(`${j.noPhone} without a mobile`);
+        if (j.otherBrand) bits.push(`${j.otherBrand} already RentMySite contacts`);
+        msgs.push(`${f.name}: ${bits.join(', ')}`);
+      }
+      alert(msgs.join('\n'));
+      re();
     });
-    $('cSheet').addEventListener('click', () => run(() => hub('/import/sheet', { method: 'POST', body: { tab: $('cTab').value } }), (r) => `+${r.added} new, ${r.updated} updated`).then(re));
-    $('cDnd').addEventListener('click', () => run(() => hub('/import/dnd', { method: 'POST', body: {} }), (r) => `DND list: ${r.dnd} numbers`).then(re));
-    $('cSite').addEventListener('click', () => run(() => hub('/import/site', { method: 'POST', body: {} }), (r) => `+${r.added} new, ${r.updated} updated`).then(re));
-    const showTpl = () => { const t = (S.templates || []).find((x) => x.name === $('cTpl').value); $('cTplBody').textContent = t ? `${t.headerFormat ? `[header: ${t.headerFormat}] ` : ''}${t.variables.length ? `[has variables: ${t.variables.join(', ')} – not for bulk] ` : ''}\n${t.body}` : ''; };
-    $('cLoadTpl').addEventListener('click', async () => {
-      S.templates = (await run(() => hub('/templates'))) || [];
-      $('cTpl').innerHTML = S.templates.filter((t) => t.status === 'approved').map((t) => `<option ${t.name === c.templateName ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
-      const withVars = (sel) => '<option value="">Choose…</option>' + S.templates.filter((t) => t.status === 'approved' && t.variables.length).map((t) => `<option ${t.name === sel ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
-      $('cPlanTpl').innerHTML = withVars(c.planTemplate);
-      $('cHelloTpl').innerHTML = withVars(c.helloTemplate);
-      showTpl();
+    $('oTpl').addEventListener('click', () => run(() => hub('/outreach/templates', { method: 'POST', body: {} }), (r) => r.map((x) => `${x.name}: ${x.ok ? 'sent for approval' : x.error}`).join(' · ')).then(re));
+    $('oTest').addEventListener('click', () => run(() => hub('/outreach/test', { method: 'POST', body: { phone: $('oPh').value, kind: $('oKind').value } }), (r) => (r.dryRun ? 'Test mode: logged, not sent' : `Test sent from the PMB number (${r.template}, as ${r.as})`)));
+    $('oGo')?.addEventListener('click', () => {
+      const n = +$('oDay').value;
+      if (confirm(`Start WhatsApp to the uploaded lists, up to ${n} a day (10:00–18:00)?`)) run(() => hub('/outreach/start', { method: 'POST', body: { perDay: n } }), (r) => r.status).then(re);
     });
-    $('cTpl').addEventListener('change', showTpl);
-    $('cMode').addEventListener('change', () => { $('cPersonal').hidden = $('cMode').value !== 'personal'; });
-    $('cMakeTpl').addEventListener('click', async () => {
-      const r = await run(() => hub('/templates/followups', { method: 'POST', body: {} }));
-      if (r) toast(r.map((x) => `${x.name}: ${x.ok ? 'submitted' : x.error}`).join(' · '), !r.every((x) => x.ok));
-    });
-    $('cPreview').addEventListener('click', async () => {
-      $('cPreviewOut').innerHTML = '<p class="meta">Reading the sheet notes…</p>';
-      const list = await run(() => hub('/campaign/preview', { method: 'POST', body: { count: 5 } }));
-      $('cPreviewOut').innerHTML = (list || []).map((p) => `<div class="comms-card" style="margin:.6rem 0"><strong>${esc(p.name || '+' + p.phone)}</strong> <span class="pill">${esc(p.kind || 'error')}</span>
-        <div class="meta" style="white-space:pre-wrap;margin-top:.4rem">${esc(p.text || p.error)}</div></div>`).join('') || '<p class="meta">No leads to preview – upload and queue first.</p>';
-    });
-    $('cSave').addEventListener('click', () => run(() => hub('/settings', { method: 'POST', body: { campaign: { mode: $('cMode').value, planTemplate: $('cPlanTpl').value, helloTemplate: $('cHelloTpl').value, templateName: $('cTpl').value, headerMediaUrl: $('cHdr').value.trim(), emailSubject: $('cSub').value, emailBody: $('cBody').value, dailyCap: +$('cCap').value, gapSec: +$('cGap').value, startHour: +$('cSh').value, endHour: +$('cEh').value, skipStatuses: $('cSkip').value } } }), 'Saved').then(re));
-    $('cTest').addEventListener('click', () => run(() => hub('/campaign/test', { method: 'POST', body: { phone: $('cTestPh').value, template: $('cTpl').value } }), (r) => (r.dryRun ? 'Test mode: logged, not sent' : 'Test sent – check WhatsApp')));
-    $('cQN').addEventListener('click', () => run(() => hub('/campaign/queue', { method: 'POST', body: { count: +$('cN').value } }), (r) => `${r.queued} queued`).then(re));
-    $('cQAll').addEventListener('click', () => { if (confirm('Queue every eligible lead? They go out within the daily limit.')) run(() => hub('/campaign/queue', { method: 'POST', body: { all: true } }), (r) => `${r.queued} queued`).then(re); });
-    $('cStart').addEventListener('click', () => run(() => hub('/campaign/start', { method: 'POST', body: {} }), 'Sending started').then(re));
-    $('cStop').addEventListener('click', () => run(() => hub('/campaign/stop', { method: 'POST', body: {} }), 'Paused').then(re));
-    $('cClr').addEventListener('click', () => run(() => hub('/campaign/clear', { method: 'POST', body: {} }), (r) => `${r.cleared} removed from the queue`).then(re));
+    $('oStop')?.addEventListener('click', () => run(() => hub('/outreach/stop', { method: 'POST', body: {} }), 'Stopped').then(re));
   }
 
   // ───────── Lead panel ─────────

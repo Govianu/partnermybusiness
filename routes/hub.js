@@ -22,6 +22,7 @@ const router = express.Router();
 
 router.use(requireAuth('admin'));
 router.use(express.text({ type: 'text/*', limit: '25mb' })); // CSV lead uploads
+router.use(express.raw({ type: 'application/octet-stream', limit: '25mb' })); // Excel lists for the PMB outreach
 
 function sameSecret(a, b) {
   const x = crypto.createHash('sha256').update(String(a)).digest();
@@ -80,7 +81,10 @@ router.use(async (req, res) => {
   if (hasAdminView(req)) headers['X-Hub-Admin'] = '1';
   let body;
   if (!['GET', 'HEAD'].includes(req.method)) {
-    if (typeof req.body === 'string') {
+    if (Buffer.isBuffer(req.body)) {
+      headers['Content-Type'] = 'application/octet-stream';
+      body = req.body;
+    } else if (typeof req.body === 'string') {
       headers['Content-Type'] = 'text/csv';
       body = req.body;
     } else {
