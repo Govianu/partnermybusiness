@@ -33,7 +33,7 @@ router.get('/community', async (req, res) => {
   const manager = me.assignedManager ? await User.findById(me.assignedManager) : null;
   res.json({
     manager: manager ? { name: manager.name, phone: manager.phone || '', email: manager.email || '' } : null,
-    team: { phone: '+91 81039 90990', whatsapp: '918103990990', email: process.env.TEAM_INBOX || 'info@partnermybusiness.ai' },
+    team: { phone: '+91 80 4013 8141', whatsapp: '918040138141', email: process.env.TEAM_INBOX || 'info@partnermybusiness.ai' },
     numbers: {
       members: show(members.length),
       sameType: show(sameType.length),

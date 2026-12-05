@@ -174,7 +174,7 @@
         ${r.status === 'pending_approval' ? '<p class="item-body meta">The seller accepted. Our team is approving the match now.</p>' : ''}
         ${r.status === 'awaiting_payment' && !r.share ? '<p class="item-body meta">Approved by our team. The match is confirmed as soon as the PMB share is received.</p>' : ''}
         ${shareHtml(r.share)}
-        ${r.status === 'matched' ? '<div class="contact-box"><strong>It’s a match.</strong> Your PMB manager coordinates everything with the seller for you. Reply to any of our emails or call +91 81039 90990.</div>' : ''}
+        ${r.status === 'matched' ? '<div class="contact-box"><strong>It’s a match.</strong> Your PMB manager coordinates everything with the seller for you. Reply to any of our emails or call +91 80 4013 8141.</div>' : ''}
         ${r.status === 'accepted' ? '<p class="item-body meta">Your PMB manager will contact you to confirm the details and payment.</p>' : ''}
         ${r.canCancel ? `<button class="btn ghost small" type="button" data-cancel-req="${esc(r.id)}">Cancel request</button>` : ''}
       </div>`; }).join('')}</div>`
@@ -277,7 +277,7 @@
         ${r.status === 'awaiting_payment' && !r.share ? '<p class="item-body meta">Approved by our team. The match is confirmed as soon as the PMB share is received.</p>' : ''}
         ${r.note ? `<p class="item-body"><strong>From our team:</strong> ${esc(r.note)}</p>` : ''}
         ${shareHtml(r.share)}
-        ${r.status === 'matched' ? '<div class="contact-box"><strong>It’s a match.</strong> Your PMB manager coordinates everything with the buyer for you. Reply to any of our emails or call +91 81039 90990.</div>' : ''}
+        ${r.status === 'matched' ? '<div class="contact-box"><strong>It’s a match.</strong> Your PMB manager coordinates everything with the buyer for you. Reply to any of our emails or call +91 80 4013 8141.</div>' : ''}
       </div>`).join('')}</div>`
       : '<div class="list"><div class="empty"><strong>No requests yet</strong>Requests from buyers appear here as soon as they’re sent.</div></div>';
     el.onclick = async e => {

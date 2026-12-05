@@ -22,7 +22,7 @@
     <p><strong>${esc(user.name)}</strong></p>
     <p class="meta">${esc(user.email)}${user.phone ? `<br>${esc(user.phone)}` : ''}</p>
     <p class="meta">${esc(type)}${user.buyer?.company ? `, ${esc(user.buyer.company)}` : ''}${user.location ? `. ${esc(user.location)}` : ''}</p>
-    <p class="meta">To change these details, reply to any of our emails or call +91 81039 90990.</p>`;
+    <p class="meta">To change these details, reply to any of our emails or call +91 80 4013 8141.</p>`;
 
   let browse = null;
   document.addEventListener('market:requested', () => { location.hash = 'requests'; });

@@ -1,7 +1,7 @@
 // Email templates. Inline styles only, because email apps ignore <style> blocks.
 const APP_URL = () => (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
 const TEAM_INBOX = () => process.env.TEAM_INBOX || 'info@partnermybusiness.ai';
-const PHONE = '+91 81039 90990';
+const PHONE = '+91 80 4013 8141';
 // Links in team emails open the PMB team dashboard on the right tab, through the login page so a Govianu sign-in
 // lands there (and anyone else is told the link is for the PMB team)
 // A link into one person's dashboard. An email can hold several dashboards (e.g. two businesses), so the link

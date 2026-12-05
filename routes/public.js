@@ -86,7 +86,7 @@ router.post('/unsubscribe', async (req, res) => {
   user.emailOptOut = true;
   user.emailOptOutAt = new Date().toISOString();
   await user.save();
-  res.type('html').send(page('Emails stopped', '<h1>Done. You won’t get these emails any more.</h1><p class="muted">Changed your mind? Reply to any of our emails or call +91 81039 90990.</p>'));
+  res.type('html').send(page('Emails stopped', '<h1>Done. You won’t get these emails any more.</h1><p class="muted">Changed your mind? Reply to any of our emails or call +91 80 4013 8141.</p>'));
 });
 
 // ---------- The CTA before signing up, and each business type's research for the homepage ----------
