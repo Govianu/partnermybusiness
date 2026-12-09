@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Partnermybusiness.ai | One business. Multiple revenue streams.</title>
+<title>Partnermybusiness.ai | One platform. Multiple businesses. Unlimited opportunities.</title>
 <meta name="description" content="Partnermybusiness helps restaurants, cafés, salons, spas, hotels and other physical businesses earn new revenue from the space, hours and customers they already have, through vetted partners and transparent revenue sharing.">
 <link rel="canonical" href="https://partnermybusiness.ai/">
 <meta property="og:type" content="website">
@@ -521,6 +521,68 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
 .terms-step .cta-row{margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.75rem}
 .btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}
 .dev-note{margin-top:1rem;padding:.8rem 1rem;border-radius:12px;background:var(--foot-soft);font-size:.92rem}
+/* v2 home page: four ways in, the opportunity report, three divisions, the business network catalogue, day 1–7
+   activation and the global city network */
+.kick{display:inline-block;font-size:.85rem;font-weight:600;color:#C9D5FF;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.3rem .8rem;margin-bottom:1.1rem}
+.ways{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.way{display:flex;flex-direction:column;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:18px;padding:1.3rem}
+.way h3{font-size:1.2rem}
+.way p{color:var(--ink-2);flex:1}
+.way .btn{align-self:flex-start;margin-top:.4rem;white-space:normal;text-align:left}
+.hero h1.h1-long{font-size:clamp(2.3rem,5.6vw,3.5rem)}
+#netQ{min-height:48px;padding:.6rem .9rem;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+#onboard[hidden]{display:none}
+.ob{display:grid;gap:2rem;align-items:start}
+@media (min-width:980px){.ob{grid-template-columns:1.05fr .95fr}}
+.ob-form{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(1.1rem,3vw,1.8rem)}
+.ob-fields{display:grid;gap:.9rem 1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.ob-fields label{display:block;font-weight:600;font-size:.92rem;margin-bottom:.35rem}
+.ob-fields input,.ob-fields select{width:100%}
+.ob-form .agree{display:flex;gap:.55rem;align-items:flex-start;margin:1rem 0;font-size:.92rem;color:var(--ink-2)}
+.ob-form .agree input{margin-top:.25rem}
+.ob-rep{background:var(--bar);color:#fff;border-radius:22px;padding:clamp(1.2rem,3vw,1.9rem)}
+@media (min-width:980px){.ob-rep{position:sticky;top:90px}}
+.ob-rep h3{color:#fff;font-size:1.35rem;margin-bottom:.6rem}
+.ob-rep .empty{color:#C9D5FF}
+.ob-rep dl{display:grid;grid-template-columns:auto auto;gap:.45rem 1rem;margin:.8rem 0;border-top:1px solid rgba(255,255,255,.2);padding-top:.8rem}
+.ob-rep dt{color:#C9D5FF;font-size:.92rem}
+.ob-rep dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ob-rep .hl{color:var(--marigold)}
+.ob-rep p{color:#E3E9FF;font-size:.95rem;margin-top:.6rem}
+.ob-rep .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+.ob-rep .chips span{font-size:.82rem;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.2rem .65rem;color:#fff}
+.ob-rep .cta-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+.ob-rep .btn-line{color:#fff}
+.divs{display:grid;gap:0;border-top:1px solid var(--line)}
+@media (min-width:860px){.divs{grid-template-columns:repeat(3,1fr);gap:0 2rem}}
+.div{padding:1.5rem 0;border-bottom:1px solid var(--line)}
+.div b{display:block;font-family:var(--display);font-size:clamp(2.2rem,5vw,3rem);line-height:1;color:var(--blue-text)}
+.div h3{margin:.5rem 0 .3rem}
+.div p{color:var(--ink-2);margin-bottom:.8rem}
+.net-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1.25rem}
+.net-bar input{flex:1 1 240px}
+.net-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:.6rem}
+.net-grid div{display:flex;flex-direction:column;gap:.2rem;background:var(--ground);border:1px solid var(--line);border-radius:14px;padding:.85rem .95rem}
+.band:not(.band-alt) .net-grid div{background:var(--surface)}
+.net-grid b{line-height:1.3}
+.net-grid small{color:var(--ink-2);font-size:.82rem}
+.net-grid button{align-self:flex-start;margin-top:.35rem;background:none;border:0;padding:0;color:var(--blue-text);font:600 .9rem var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.net-more{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem;color:var(--ink-2);font-size:.92rem}
+.act{background:var(--bar);color:#fff}
+.act h2{color:#fff}
+.act .intro{color:#C9D5FF}
+.days{display:grid;gap:0;border-top:1px solid rgba(255,255,255,.2)}
+@media (min-width:820px){.days{grid-template-columns:repeat(3,1fr);gap:0 2rem}}
+.days div{padding:1.4rem 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.days b{display:block;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.4rem);color:var(--marigold);line-height:1.1}
+.days h3{color:#fff;margin:.4rem 0 .25rem}
+.days p{color:#E3E9FF}
+.regions{display:grid;gap:0;margin-top:1.5rem;border-top:1px solid rgba(255,255,255,.2)}
+@media (min-width:820px){.regions{grid-template-columns:repeat(3,1fr);gap:0 2rem}}
+.regions div{padding:1.1rem 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.regions h3{font-size:1.15rem;margin-bottom:.35rem;color:#fff}
+.regions p{color:#E3E9FF;font-size:.98rem}
+.ambition{margin-top:1.5rem;font-size:.95rem;color:#C9D5FF}
 </style>
 </head>
 <body>
@@ -538,10 +600,12 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
       <span>Partnermybusiness<span class="tld">.ai</span></span>
     </a>
     <nav class="nav" aria-label="Main">
+      <a href="#ways">Get started</a>
+      <a href="#divisions">Divisions</a>
+      <a href="#network">Network</a>
       <a href="#dashboard">Revenue dashboard</a>
       <a href="#how">How it works</a>
-      <a href="#who">Hosts and partners</a>
-      <a href="#money">Revenue sharing</a>
+      <a href="#world">Global</a>
       <a href="#faq">Questions</a>
     </nav>
     <div class="top-actions">
@@ -555,10 +619,14 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
   </div>
   <div class="drawer" id="drawer" hidden>
     <nav class="wrap" aria-label="Mobile">
+      <a href="#ways">Get started</a>
+      <a href="#divisions">Three divisions</a>
+      <a href="#network">Business network</a>
       <a href="#dashboard">Revenue dashboard</a>
       <a href="#how">How it works</a>
       <a href="#who">Hosts and partners</a>
       <a href="#money">Revenue sharing</a>
+      <a href="#world">Global expansion</a>
       <a href="#trust">Trust and safety</a>
       <a href="#faq">Questions</a>
       <a href="#start">Get started</a>
@@ -574,8 +642,10 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
 <section class="hero" id="top">
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <h1>One business.<br>Multiple revenue streams.</h1>
-      <p class="lede">Your business or your profession already has customers, space and skills. Choose what you do and see what you could sell, who you could collaborate with, and what it could be worth each month.</p>
+      <span class="kick">Collaboration as a service · Start as is</span>
+      <h1 class="h1-long">One platform.<br>Multiple businesses.<br>Unlimited opportunities.</h1>
+      <p class="lede">Turn dormant spaces into commercial destinations. Expand your business, find infrastructure partners and explore capital opportunities, across cities and countries.</p>
+      <p class="lede" style="margin-top:1rem;font-size:1rem;color:#C9D5FF">Run a business or a profession? Choose it here and see what you could sell, who you could collaborate with and what it could be worth each month.</p>
     </div>
 
     <div class="finder" id="finder">
@@ -606,6 +676,44 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
     <div class="hero-extra">
       <p class="credo">Business is collaboration, not competition.</p>
       <p class="hero-links"><a href="tel:+918040138141">Call +91 80 4013 8141</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band band-alt" id="ways">
+  <div class="wrap">
+    <h2>Start where you are</h2>
+    <p class="intro">Four ways in. Pick yours, fill in a short form, and see a preliminary opportunity report straight away.</p>
+    <div class="ways">
+      <div class="way" style="--c:var(--space)"><h3>I own a property</h3><p>Choose the location and the kind of property, and discover the income opportunities for it.</p><button class="btn btn-blue btn-sm" type="button" data-way="property">Get a feasibility report</button></div>
+      <div class="way" style="--c:var(--marigold)"><h3>I operate a business</h3><p>Choose your business and what you need to expand: locations, partners or more revenue.</p><button class="btn btn-blue btn-sm" type="button" data-way="business">Explore business opportunities</button></div>
+      <div class="way" style="--c:var(--hours)"><h3>I am an investor or lender</h3><p>Choose the type of capital, the geography and the risk you prefer.</p><button class="btn btn-blue btn-sm" type="button" data-way="investment">Explore investment opportunities</button></div>
+      <div class="way" style="--c:var(--cost)"><h3>I supply infrastructure</h3><p>Choose your products, your capacity and how you like to be paid.</p><button class="btn btn-blue btn-sm" type="button" data-way="infrastructure">Become an infrastructure partner</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="onboard" hidden aria-labelledby="obTitle">
+  <div class="wrap">
+    <h2 id="obTitle" tabindex="-1">Get a feasibility report</h2>
+    <p class="intro" style="margin-bottom:1.5rem">A preliminary picture in a minute. Nothing is sent until you choose to send it.</p>
+    <div class="ob">
+      <form class="ob-form" id="obForm" novalidate>
+        <fieldset class="seg" id="obRoles"><legend>I am</legend>
+          <label><input type="radio" name="way" value="property" checked><span>A property owner</span></label>
+          <label><input type="radio" name="way" value="business"><span>A business</span></label>
+          <label><input type="radio" name="way" value="investment"><span>An investor or lender</span></label>
+          <label><input type="radio" name="way" value="infrastructure"><span>An infrastructure supplier</span></label>
+        </fieldset>
+        <div class="ob-fields" id="obFields"></div>
+        <label class="agree"><input type="checkbox" id="obOk"> <span>I agree to prepare a non-binding expression of interest using these details.</span></label>
+        <p class="err" id="obErr" role="alert" hidden></p>
+        <button class="btn btn-gold" type="submit">Show my opportunity report</button>
+      </form>
+      <aside class="ob-rep" aria-live="polite" id="obRep">
+        <h3>Preliminary opportunity report</h3>
+        <p class="empty">Fill in the form and your report appears here.</p>
+      </aside>
     </div>
   </div>
 </section>
@@ -705,6 +813,31 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
   </div>
 </section>
 
+<section class="band band-alt" id="divisions">
+  <div class="wrap">
+    <h2>Three divisions. One ecosystem.</h2>
+    <p class="intro">Businesses that want to grow, customers who want experiences, and spaces that want to earn, on one platform with the infrastructure partners and capital to make them happen.</p>
+    <div class="divs">
+      <div class="div"><b>40</b><h3>B2B</h3><p>Business verticals for expansion, procurement and shared infrastructure.</p><button class="btn btn-line btn-sm" type="button" data-net="B2B">Explore B2B</button></div>
+      <div class="div"><b>25</b><h3>B2C</h3><p>Customer-facing revenue models: experiences, retail and services.</p><button class="btn btn-line btn-sm" type="button" data-net="B2C">Explore B2C</button></div>
+      <div class="div"><b>10</b><h3>Space creation</h3><p>Property types turned into multi-operator commercial destinations.</p><button class="btn btn-line btn-sm" type="button" data-net="Space">Explore spaces</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="network">
+  <div class="wrap">
+    <h2>Explore the business network</h2>
+    <p class="intro" style="margin-bottom:1.5rem">An opportunity catalogue, not a directory of confirmed partners. Pick one to start a report for it.</p>
+    <div class="net-bar">
+      <fieldset class="seg" id="netTabs" style="margin:0"><legend class="sr" style="position:absolute;left:-999px">Catalogue</legend></fieldset>
+      <input id="netQ" type="search" placeholder="Search business opportunities" aria-label="Search business opportunities">
+    </div>
+    <div class="net-grid" id="netGrid"></div>
+    <div class="net-more" id="netMore"></div>
+  </div>
+</section>
+
 <section class="band" id="why">
   <div class="wrap">
     <h2>Most businesses earn from one thing and pay for everything.</h2>
@@ -775,6 +908,18 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
   
   <p class="section-cta"><a class="btn btn-gold" href="#start" data-enquire="">Enquire &amp; sign up</a></p>
 </div>
+</section>
+
+<section class="band act" id="activation">
+  <div class="wrap">
+    <h2>From opportunity to activation</h2>
+    <p class="intro">A week from the first conversation to launch, for sites that are ready and approved.</p>
+    <div class="days">
+      <div><b>Day 1–2</b><h3>Feasibility and match</h3><p>Feasibility, matching and the preliminary CTA.</p></div>
+      <div><b>Day 3–5</b><h3>Inspect and approve</h3><p>Inspection, operator offers, funding and commercial approval.</p></div>
+      <div><b>Day 6–7</b><h3>Sign and launch</h3><p>Agreements executed and ready sites launched. Other sites get a funded schedule.</p></div>
+    </div>
+  </div>
 </section>
 
 <section class="band band-alt" id="who">
@@ -868,6 +1013,12 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
         <li><span class="dot" style="--c:var(--foot-b)"></span>Memberships and prepaid packages</li>
         <li><span class="dot" style="--c:var(--hours-b)"></span>Workshops and private hire</li>
       </ul>
+      <div class="regions" aria-label="Proposed city network">
+        <div><h3>India</h3><p>Bengaluru · Mysuru · Chennai · Hyderabad · Mumbai · Pune · Delhi · Ahmedabad · Kochi · Coimbatore</p></div>
+        <div><h3>Middle East</h3><p>Dubai · Abu Dhabi · Sharjah · Riyadh · Doha · Muscat</p></div>
+        <div><h3>Asia</h3><p>Singapore · Kuala Lumpur · Bangkok · Colombo</p></div>
+      </div>
+      <p class="ambition">A proposed city network, subject to local partnerships and approvals. Long-term ambition: ₹1,000 crore of capital mobilised, subject to operating proof and institutional due diligence.</p>
     </div>
   
   <p class="section-cta"><a class="btn btn-gold" href="#start" data-enquire="">Enquire &amp; sign up</a></p>
@@ -1051,6 +1202,7 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
         </a>
         <p>One business. Multiple revenue streams.</p>
         <p style="margin-top:.35rem">Business is collaboration, not competition.</p>
+        <p style="margin-top:.35rem">PartnerMyBusiness.ai × RentMySite.ai × NomadLivings.com</p>
       </div>
       <div>
         <h3>Explore</h3>
@@ -1860,6 +2012,143 @@ details p{color:var(--ink-2);padding:0 2.5rem 1.25rem 0;max-width:44rem}
       navigator.clipboard.writeText(ta.value).then(function(){ done(true); }, legacy);
     } else legacy();
   });
+})();
+</script>
+<script>
+/* v2: four ways in (property owner, business, investor, infrastructure), the preliminary opportunity report, which
+   goes to the enquiry form as the plan, and the business network catalogue */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var ru = function(n){ n = Math.round(n || 0); return n >= 10000000 ? "₹" + (n / 10000000).toFixed(2).replace(/\.?0+$/, "") + " crore" : n >= 100000 ? "₹" + (n / 100000).toFixed(2).replace(/\.?0+$/, "") + " lakh" : "₹" + n.toLocaleString("en-IN"); };
+  var NET = {
+    B2B: ["Telecom towers","Rooftop solar","EV charging","Battery swapping","Energy storage","Fibre internet","Outdoor advertising","Digital signage","ATM networks","Vending","Clothing","Jewellery","Footwear","Cosmetics","Electronics","Furniture","Appliances","Automobile displays","EV dealerships","Prefab homes","Coffee chains","Tea kiosks","Restaurants","Ice cream","Bakeries","Food courts","Cloud kitchens","Diagnostics","Pharmacies","Salons","Last-mile logistics","Quick commerce","Distribution","Modular storage","Cold chain","Equipment rental","Recycling","Education franchises","Fitness chains","Pet care"],
+    B2C: ["Pickleball","Box cricket","Badminton","Fitness","Yoga","Fashion exhibitions","Jewellery events","Weekend markets","Factory outlets","Product launches","Food courts","Café experiences","Private dining","Food festivals","Glamping","Kids' AI classes","Robotics","Dance","Karate","Skill development","Corporate events","Private celebrations","Outdoor cinema","Photography","Pet activities"],
+    Space: ["Small vacant plot","Prime commercial land","Highway land","Apartment terrace","Corporate terrace","School terrace or playground","Unused office","Industrial land","Commercial frontage","Farmhouse or resort"],
+    Infrastructure: ["Cleaning","Levelling","Fencing","Waterproofing","Modular kiosks","Portable sanitation","Solar systems","Electrical connections","Sports surfaces","Security","Furniture","Water systems"]
+  };
+  var NOTE = { B2B: "Business vertical", B2C: "Customer-facing model", Space: "Property type", Infrastructure: "Site preparation" };
+  var WAY_OF = { B2B: "business", B2C: "business", Space: "property", Infrastructure: "infrastructure" };
+  // which B2B verticals and B2C models usually suit each kind of property
+  var FIT = {
+    "Small vacant plot": [["Telecom towers","EV charging","Tea kiosks","Outdoor advertising","Modular storage"],["Box cricket","Weekend markets"]],
+    "Prime commercial land": [["Food courts","Coffee chains","EV charging","Digital signage","Automobile displays"],["Pickleball","Fashion exhibitions"]],
+    "Highway land": [["EV charging","Food courts","Outdoor advertising","Automobile displays","Distribution"],["Food festivals","Factory outlets"]],
+    "Apartment terrace": [["Telecom towers","Rooftop solar","Fibre internet"],["Yoga","Private celebrations"]],
+    "Corporate terrace": [["Rooftop solar","Telecom towers","Coffee chains","Digital signage"],["Corporate events","Outdoor cinema"]],
+    "School terrace or playground": [["Rooftop solar","Education franchises","Fitness chains"],["Pickleball","Karate","Robotics"]],
+    "Unused office": [["Cloud kitchens","Diagnostics","Education franchises","Quick commerce"],["Skill development","Kids' AI classes"]],
+    "Industrial land": [["Last-mile logistics","Modular storage","Cold chain","Recycling","Equipment rental"],["Factory outlets"]],
+    "Commercial frontage": [["Coffee chains","Pharmacies","ATM networks","Digital signage","Salons"],["Product launches","Weekend markets"]],
+    "Farmhouse or resort": [["Prefab homes","Restaurants","Energy storage"],["Glamping","Private dining","Corporate events"]]
+  };
+  var TITLE = { property: "Get a feasibility report", business: "Explore business opportunities", investment: "Explore investment opportunities", infrastructure: "Become an infrastructure partner" };
+  function f(id, label, opts, type, val){
+    return '<div><label for="' + id + '">' + label + "</label>" + (opts
+      ? '<select id="' + id + '">' + opts.map(function(o){ return "<option" + (o === val ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>"
+      : '<input id="' + id + '" type="' + (type || "text") + '"' + (type === "number" ? ' min="0" step="any" inputmode="numeric"' : "") + ' value="' + esc(val || "") + '">') + "</div>";
+  }
+  var way = "property";
+  function fields(w){
+    var h = f("obLoc", "City, country or Maps link", null, "text", "");
+    if (w === "property") h += f("obType", "Property type", NET.Space) + f("obArea", "Available area (sq ft)", null, "number", "1200") + f("obVal", "Value of the property (₹)", null, "number", "3600000") +
+      f("obCond", "Condition", ["Ready","Needs cleaning","Needs repairs","Major works"]) + f("obAccess", "Road access", ["30 feet","40 feet","60 feet","Highway","Internal access","Other"]) +
+      f("obPower", "Electricity", ["Available","Nearby","Unknown"]) + f("obYield", "Your yearly yield target (%)", null, "number", "3") + f("obTerm", "Lease preference", ["8 years","5 years","Open to discussion"]);
+    if (w === "business") h += f("obType", "Business category", NET.B2B) + f("obGoal", "Goal", ["Expansion","Additional revenue","Reduce costs","Find collaborators"]) +
+      f("obSites", "Number of locations", null, "number", "10") + f("obArea", "Area per site (sq ft)", null, "number", "200") + f("obBudget", "Monthly venue budget per site (₹)", null, "number", "25000") +
+      f("obModel", "Commercial model", ["Revenue share","Fixed concession","Hybrid","Joint operation"]) + f("obFund", "Infrastructure funding", ["Self-funded","Partner required","Shared"]);
+    if (w === "investment") h += f("obType", "Type of capital", ["Equity","Project finance","Bank or NBFC debt","Infrastructure capital","Strategic investment"]) +
+      f("obBudget", "Indicative capital (₹)", null, "number", "1000000") + f("obRisk", "Preference", ["Contract-backed cash flow","Growth equity","Asset-backed projects"]) + f("obTerm", "Investment horizon", ["1–3 years","3–5 years","5+ years"]);
+    if (w === "infrastructure") h += f("obType", "Product or service", NET.Infrastructure) + f("obCap", "Monthly capacity or coverage", null, "text", "") +
+      f("obModel", "Commercial model", ["Direct supply","Operator funded","Deferred recovery","Rental"]) + f("obBudget", "Typical project size (₹)", null, "number", "100000");
+    h += f("obName", "Name or organisation", null, "text", "") + f("obReach", "Email or phone", null, "text", "");
+    return h;
+  }
+  function open(w, pre){
+    way = w; var r = document.querySelector('#obRoles input[value="' + w + '"]'); if (r) r.checked = true;
+    $("obTitle").textContent = TITLE[w]; $("obFields").innerHTML = fields(w);
+    if (pre) { var t = $("obType"); for (var i = 0; t && i < t.options.length; i++) if (t.options[i].text === pre) t.selectedIndex = i; }
+    $("onboard").hidden = false; $("obErr").hidden = true;
+    $("obRep").innerHTML = '<h3>Preliminary opportunity report</h3><p class="empty">Fill in the form and your report appears here.</p>';
+  }
+  var v = function(id){ var e = $(id); return e ? e.value.trim() : ""; }, n = function(id){ return Math.max(0, +v(id) || 0); };
+  var report = null;
+  function build(){
+    var d = { way: way, loc: v("obLoc"), type: v("obType"), name: v("obName"), reach: v("obReach") }, rows = [], notes = [], chips = [], head = "";
+    if (way === "property") {
+      var val = n("obVal"), y = n("obYield"), owner = val * y / 1200, pool = val * 0.10 / 12, fit = FIT[d.type] || [[], []];
+      head = d.type + (n("obArea") ? ", " + n("obArea").toLocaleString("en-IN") + " sq ft" : "");
+      rows = [["Indicative property value", ru(val)], ["Your monthly target (" + y + "% a year)", ru(owner), 1], ["Site surplus target a month (10% a year)", ru(pool)], ["Left for operators and the platform", ru(Math.max(0, pool - owner))]];
+      chips = fit[0].concat(fit[1]);
+      notes.push("Likely matches: " + fit[0].join(", ") + (fit[1].length ? "; for customers: " + fit[1].join(", ") : "") + ", subject to the site.");
+      notes.push("Lease preference " + v("obTerm").toLowerCase() + ", no fixed owner rent. " + (v("obCond") === "Ready" ? "An inspection comes before activation." : "Operator-funded preparation is agreed before any work."));
+    } else if (way === "business") {
+      var sites = n("obSites"), area = n("obArea"), budget = n("obBudget");
+      head = d.type + " · " + v("obGoal").toLowerCase();
+      rows = [["Locations", sites.toLocaleString("en-IN")], ["Space in all", (sites * area).toLocaleString("en-IN") + " sq ft"], ["Venue budget a month, all sites", ru(sites * budget), 1], ["Model and funding", v("obModel") + " · " + v("obFund").toLowerCase()]];
+      notes.push("Next: we match verified properties and businesses that complement yours, then share site options.");
+    } else if (way === "investment") {
+      head = v("obType") + " · " + v("obTerm");
+      rows = [["Indicative capital", ru(n("obBudget")), 1], ["Preference", v("obRisk")], ["Horizon", v("obTerm")]];
+      notes.push("Next: verified contracts, cash flows, security and due diligence for opportunities that fit. This is not an investment offer and no return is assured.");
+    } else {
+      head = d.type;
+      rows = [["Capacity or coverage", v("obCap") || "not given"], ["Model", v("obModel")], ["Typical project size", ru(n("obBudget")), 1]];
+      notes.push("Next: we match site preparation needs to your capacity, ask for a quote and agree the funding or recovery.");
+    }
+    notes.push("A 48-hour CTA target; a seven-day launch only for sites that are ready and approved. A preliminary scenario, not a verified forecast or a binding agreement.");
+    d.head = head; d.rows = rows; d.notes = notes; d.chips = chips; return d;
+  }
+  function text(d){ return ["PartnerMyBusiness.ai preliminary opportunity report", TITLE[d.way] + ": " + d.head, "Location: " + (d.loc || "not given")].concat(d.rows.map(function(r){ return r[0] + ": " + r[1]; }), d.notes).join("\n"); }
+  function show(d){
+    $("obRep").innerHTML = "<h3>" + esc(d.head) + "</h3>" + (d.loc ? '<p style="margin:0">' + esc(d.loc) + "</p>" : "") +
+      "<dl>" + d.rows.map(function(r){ return "<dt>" + esc(r[0]) + '</dt><dd class="' + (r[2] ? "hl" : "") + '">' + esc(r[1]) + "</dd>"; }).join("") + "</dl>" +
+      (d.chips.length ? '<div class="chips">' + d.chips.map(function(c){ return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" : "") +
+      d.notes.map(function(x){ return "<p>" + esc(x) + "</p>"; }).join("") +
+      '<div class="cta-row"><button class="btn btn-gold btn-sm" type="button" id="obSend">Send this report to us</button><button class="btn btn-line btn-sm" type="button" id="obCopy">Copy report</button></div><p id="obMsg" role="status"></p>';
+  }
+  document.addEventListener("click", function(e){
+    var w = e.target.closest && e.target.closest("[data-way]");
+    if (w) { open(w.getAttribute("data-way"), w.getAttribute("data-pre")); $("onboard").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (e.target.id === "obCopy" && report) {
+      var t = text(report), m = $("obMsg");
+      var fb = function(){ try { var x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); m.textContent = "Copied."; } catch (er) { m.textContent = "Copy is not available here."; } };
+      try { navigator.clipboard.writeText(t).then(function(){ m.textContent = "Copied."; }, fb); } catch (er) { fb(); }
+    }
+    if (e.target.id === "obSend" && report) {
+      var d = report, role = d.way === "investment" || d.way === "infrastructure" ? "pro" : "host";
+      $("fPlan").value = text(d);
+      $("planHead").textContent = "Your report: " + TITLE[d.way].toLowerCase() + ", " + d.head;
+      $("planLines").textContent = d.rows.map(function(r){ return r[0] + " " + r[1]; }).join(" · ");
+      var radio = document.querySelector('#startForm input[name="role"][value="' + role + '"]'); if (radio) { radio.checked = true; radio.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (d.name) $("fName").value = d.name;
+      if (/@/.test(d.reach)) $("fEmail").value = d.reach; else if (d.reach) $("fPhone").value = d.reach;
+      if (d.loc) $("fCity").value = d.loc;
+      $("start").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  $("obRoles").addEventListener("change", function(e){ if (e.target.name === "way") open(e.target.value); });
+  $("obForm").addEventListener("submit", function(e){
+    e.preventDefault(); var er = $("obErr");
+    if (!$("obOk").checked) { er.textContent = "Please tick the box to prepare the report."; er.hidden = false; return; }
+    er.hidden = true; report = build(); show(report);
+  });
+  open("property");
+  $("onboard").hidden = true;
+
+  /* the catalogue */
+  var tab = "B2B", q = "", all = false;
+  function net(){
+    $("netTabs").innerHTML = '<legend style="position:absolute;left:-999px">Catalogue</legend>' + Object.keys(NET).map(function(k){ return '<label><input type="radio" name="net" value="' + k + '"' + (k === tab ? " checked" : "") + "><span>" + k + " (" + NET[k].length + ")</span></label>"; }).join("");
+    var list = NET[tab].filter(function(x){ return x.toLowerCase().indexOf(q.toLowerCase()) >= 0; }), cut = !all && !q && list.length > 12;
+    $("netGrid").innerHTML = (cut ? list.slice(0, 12) : list).map(function(x){ return "<div><b>" + esc(x) + "</b><small>" + NOTE[tab] + " · subject to verification</small><button type=\"button\" data-way=\"" + WAY_OF[tab] + "\" data-pre=\"" + esc(x) + "\">Explore</button></div>"; }).join("") || "<div><b>Nothing matches</b><small>Try another word.</small></div>";
+    $("netMore").innerHTML = cut ? "Showing 12 of " + list.length + ' <button class="btn btn-line btn-sm" type="button" id="netAll">Show all ' + list.length + "</button>" : list.length + " shown";
+  }
+  $("netTabs").addEventListener("change", function(e){ tab = e.target.value; all = false; net(); });
+  $("netQ").addEventListener("input", function(e){ q = e.target.value; net(); });
+  $("netMore").addEventListener("click", function(e){ if (e.target.id === "netAll") { all = true; net(); } });
+  document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-net]"); if (b) { tab = b.getAttribute("data-net"); all = false; q = ""; $("netQ").value = ""; net(); $("network").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+  net();
 })();
 </script>
 <script src="/js/howvideo.js" defer></script>
