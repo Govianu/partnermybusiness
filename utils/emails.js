@@ -167,6 +167,26 @@ function teamEnquiry(e) {
   };
 }
 
+// Someone who needs a space (the /need-space form): what happens next, and their dashboard code
+function seekerWelcome({ name, email, code, need, area, existingAccount, profileId, link }) {
+  const first = firstName(name);
+  const what = String(need || 'your activity').trim(), where = String(area || 'Bengaluru').split(',')[0].trim();
+  let body = p(`Hi ${esc(first)}, thank you for telling us about the space you need for ${esc(what.toLowerCase())} in ${esc(where)}. It has reached our team, and we’ve recorded that you agreed to our Terms and Conditions.`);
+  body += p('Our team now shortlists halls, studios, clubhouses, classrooms and other spaces from our partner businesses that fit your timings, size and budget, and gets back to you, usually within two working days.');
+  body += p(existingAccount ? 'Use the code below to sign in to your dashboard, where you can browse spaces, send booking requests and follow each one.'
+    : 'Your dashboard is ready: browse spaces, send booking requests and follow each one. Verify your email with this code to open it:');
+  body += codeBox(code);
+  const signIn = link || `${APP_URL()}/login?email=${encodeURIComponent(email)}${profileId ? `&profileId=${encodeURIComponent(profileId)}` : ''}&step=code#login`;
+  body += button(signIn, 'Open my dashboard');
+  body += p(`<span style="font-size:13px;color:#47537C">${link ? 'The button signs you in straight away (it works once, within 24 hours). On another device, type the code instead: it expires in 10 minutes.' : 'This code expires in 10 minutes.'}</span>`);
+  return {
+    to: email,
+    subject: 'Your space request: we are shortlisting options',
+    html: layout('We’re finding your space', body),
+    text: `Hi ${first}, thank you for telling us about the space you need for ${what.toLowerCase()} in ${where}. Our team is shortlisting options. Your verification code is ${code}. It expires in 10 minutes. ${link ? `Open your dashboard directly: ${link}` : `Sign in at ${APP_URL()}/login#login`}`
+  };
+}
+
 // 3. Legacy one-time login link for older activation emails
 function loginLink({ name, email, link }) {
   const first = firstName(name);
@@ -211,7 +231,7 @@ function bookingAccepted({ business, booking, share }) {
   ].filter(Boolean);
 }
 
-module.exports = { firstName, emailOtp, enquiryWelcome, teamEnquiry, loginLink, bookingRequested, bookingAccepted, APP_URL, TEAM_INBOX };
+module.exports = { firstName, emailOtp, enquiryWelcome, seekerWelcome, teamEnquiry, loginLink, bookingRequested, bookingAccepted, APP_URL, TEAM_INBOX };
 
 // 6. To the PMB team: a partner pressed a call to action in their dashboard
 function ctaRequest({ user, industry, label, topic, note, preferred }) {

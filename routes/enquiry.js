@@ -8,7 +8,7 @@ const Opportunity = require('../models/Opportunity');
 const { uniqueHandle, slugify } = require('../utils/handle');
 const { generateOpportunities, sopsFor } = require('../utils/ai');
 const { sendMail, mailConfigured } = require('../utils/mailer');
-const { enquiryWelcome, teamEnquiry } = require('../utils/emails');
+const { enquiryWelcome, seekerWelcome, teamEnquiry } = require('../utils/emails');
 const { issueOtp } = require('../utils/otp');
 const { issueLink } = require('../utils/links');
 const drip = require('../utils/drip');
@@ -20,9 +20,12 @@ const rateLimit = require('../utils/rateLimit');
 const { fail, str } = require('../utils/http');
 const { sectorById, sectorFor } = require('../utils/catalog');
 
-const ROLE_NAMES = { host: 'A business', pro: 'A professional', country: 'A future country partner' };
+const ROLE_NAMES = { host: 'A business', pro: 'A professional', country: 'A future country partner', seeker: 'Looking for a space' };
 // Which dashboard each enquiry type gets. Country partners are handled by the team directly.
-const ACCOUNT_ROLE = { host: 'business', pro: 'associate', country: null };
+// Space seekers (the /need-space form) get a buyer dashboard: Find & book, and their requests.
+const ACCOUNT_ROLE = { host: 'business', pro: 'associate', country: null, seeker: 'buyer' };
+// what a space seeker needs it for -> the kind of buyer they are
+const buyerTypeFor = (need) => (/event|party|wedding/i.test(need) ? 'event_manager' : /corporate|offsite|company|training/i.test(need) ? 'company' : 'individual');
 
 function areaFrom(location) {
   const loc = str(location);
@@ -54,6 +57,17 @@ router.post('/', rateLimit(5, 10 * 60 * 1000), async (req, res) => {
     location: str(b.location).slice(0, 500), message: str(b.message).slice(0, 4000),
     plan: str(b.plan).slice(0, 6000), offer: str(b.offer).slice(0, 120), territory: str(b.territory).slice(0, 200)
   };
+  // the space a seeker needs: what for, when and how often, how many people, budget
+  const need = role === 'seeker' ? {
+    for: str(b.need).slice(0, 120), when: str(b.when).slice(0, 300), people: str(b.people).slice(0, 80), budget: str(b.budget).slice(0, 120)
+  } : null;
+  if (need) {
+    if (!need.for) throw fail('Tell us what you need the space for.');
+    if (!fields.location) throw fail('Add the area you would like the space in.');
+    fields.businessType = need.for;
+    const lines = [need.when && `When / how often: ${need.when}`, need.people && `People: ${need.people}`, need.budget && `Budget: ${need.budget}`].filter(Boolean);
+    if (lines.length) fields.message = [lines.join('\n'), fields.message].filter(Boolean).join('\n');
+  }
   if (role === 'host' && !fields.business) throw fail('Add your business name.');
   if ((role === 'host' || role === 'pro') && !fields.location) throw fail('Add your area and city or a Google Maps link.');
   // Keep the exact homepage selection for emails and the dashboard.
@@ -77,6 +91,7 @@ router.post('/', rateLimit(5, 10 * 60 * 1000), async (req, res) => {
     const emailProfiles = await User.find({ email });
     user = emailProfiles.find(profile => {
       if (profile.role !== accountRole) return false;
+      if (role === 'seeker') return true;   // one buyer dashboard per email
       const profileSector = sectorById(profile.sectorId) || sectorFor(profile);
       if (profileSector?.id !== sector.id) return false;
       return role !== 'host' || profileName(profile.business?.businessName) === profileName(fields.business);
@@ -84,9 +99,10 @@ router.post('/', rateLimit(5, 10 * 60 * 1000), async (req, res) => {
     if (user) {
       existingAccount = true;
       if (sector && !user.sectorId) { user.sectorId = sector.id; await user.save(); }
+      if (need) { user.buyer = { ...(user.buyer || {}), need: { ...need, area: fields.location, at: new Date().toISOString() } }; await user.save(); }
     } else {
       const isBusiness = accountRole === 'business';
-      const category = role === 'partner' ? 'brand'
+      const category = role === 'seeker' ? 'space-seeker' : role === 'partner' ? 'brand'
         : sector ? slugify(sector.noun, true) : (slugify(fields.businessType, true) || (isBusiness ? 'business' : 'professional'));
       const area = areaFrom(fields.location);
       const displayName = isBusiness ? (fields.business || name) : name;
@@ -100,10 +116,11 @@ router.post('/', rateLimit(5, 10 * 60 * 1000), async (req, res) => {
         ...(isBusiness
           ? { business: { businessName: displayName, address: /^https?:/i.test(fields.location) ? '' : fields.location,
               mapsUrl: /^https?:/i.test(fields.location) ? fields.location : '', sops: sopsFor(category) } }
+          : need ? { buyer: { type: buyerTypeFor(need.for), company: fields.business, need: { ...need, area: fields.location, at: new Date().toISOString() } } }
           : { associate: { skill: category, bio: fields.message.slice(0, 500) } })
       });
       // Business-opportunity emails over the next days (utils/drip.js)
-      if (drip.enroll(user)) await user.save();
+      if (!need && drip.enroll(user)) await user.save();
       if (isBusiness) {
         generateOpportunities({ name: displayName, category, location: user.location, sectorId: sector?.id })
           .then(ops => Opportunity.insertMany(ops.map(o => ({ ...o, business: user._id }))))
@@ -139,10 +156,10 @@ router.post('/', rateLimit(5, 10 * 60 * 1000), async (req, res) => {
 
   // One email to them: code, dashboard, lead ID, 5 opportunities and 5 ways to save (the CTA is in the dashboard)
   // Look this exact business up on the web first (once), so the plan fits it; the email waits up to 25s
-  if (user && !user.research) await within(researchUser(user), Number(process.env.RESEARCH_WAIT_MS) || 25000);
-  const plan = user ? planFor(user) : null;
+  if (user && !need && !user.research) await within(researchUser(user), Number(process.env.RESEARCH_WAIT_MS) || 25000);
+  const plan = user && !need ? planFor(user) : null;
   const [toPerson, toTeam] = await Promise.all([
-    sendMail(enquiryWelcome({
+    need ? sendMail(seekerWelcome({ name, email, code: emailCode, need: need.for, area: fields.location, existingAccount, profileId: user?._id || null, link: signInLink })) : sendMail(enquiryWelcome({
       name, email, roleName: ROLE_NAMES[role], code: emailCode,
       hasDashboard: !!accountRole, existingAccount, category: user?.category,
       sectorId: user?.sectorId || sector?.id, businessName: role === 'host' ? (user?.business?.businessName || fields.business) : '',
