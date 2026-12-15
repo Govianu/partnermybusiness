@@ -3,7 +3,7 @@
 // Uses api(), esc() and toast() from api.js.
 (function () {
   const root = () => document.getElementById('comms');
-  const S = { sub: 'overview', range: 'today', me: null, leadQ: '', leadStage: '', leadAssigned: '', leadContacted: '', leadCampaign: '', leadOrigin: '', leadView: '', callEmp: '', inboxMine: false, templates: null };
+  const S = { skView: 'approaching', skKind: '', sub: 'overview', range: 'today', me: null, leadQ: '', leadStage: '', leadAssigned: '', leadContacted: '', leadCampaign: '', leadOrigin: '', leadView: '', callEmp: '', inboxMine: false, templates: null };
 
   const ago = (t) => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h ${m % 60} m` : `${Math.floor(m / 1440)} d`; };
   const when = (t) => (t ? new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
@@ -18,7 +18,7 @@
   }
 
   // Per-employee numbers live in the Govianu Hub report (hub.govianu.com), so there is no Team tab here
-  const SUBS = [['overview', 'Overview'], ['potential', '🔴 Potential leads'], ['leads', 'Re-approaching leads'], ['calls', 'Calls'], ['campaign', 'Campaign']];
+  const SUBS = [['overview', 'Overview'], ['potential', '🔴 Potential leads'], ['leads', 'Re-approaching leads'], ['seekers', '🔎 Space seekers'], ['calls', 'Calls'], ['campaign', 'Campaign']];
   const L10 = (v) => String(v || '').replace(/[^0-9]/g, '').slice(-10);
   // Plots owners uploaded on this site (/list-plot) – only RentMySite has them; elsewhere the tab stays hidden
   async function plotPhones() {
@@ -90,7 +90,7 @@
     });
     document.getElementById('cLeaveAdmin')?.addEventListener('click', () => run(() => hub('/admin-view', { method: 'DELETE' }), 'Back to your own view').then(() => { if (S.sub === 'campaign') S.sub = 'overview'; window.loadComms(); }));
     try {
-      await ({ overview, inbox, leads, potential: leads, uploads, calls, team, campaign }[S.sub])();
+      await ({ overview, inbox, leads, potential: leads, uploads, calls, team, campaign, seekers }[S.sub])();
     } catch (e) {
       document.getElementById('commsBody').innerHTML = `<div class="comms-banner err">${esc(e.message)}</div>`;
     }
@@ -258,6 +258,81 @@
     box.innerHTML = `<div class="comms-card"><h3>${esc(empName(id))}: activity</h3><div class="table-wrap"><table><tbody>${rows.map((a) => `<tr class="${a.phone ? 'comms-row' : ''}" ${a.phone ? `data-ph="${esc(a.phone)}"` : ''}><td class="meta" style="white-space:nowrap">${when(a.at)}</td><td>${icon[a.type] || '•'}</td><td>${esc(a.text)}</td><td class="meta">${esc(a.leadName || ph(a.phone))}</td></tr>`).join('') || '<tr><td class="meta">No activity yet</td></tr>'}</tbody></table></div></div>`;
     box.querySelectorAll('[data-ph]').forEach((tr) => tr.addEventListener('click', () => openLead(tr.dataset.ph)));
     box.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ───────── Space seekers: people who NEED space (event managers, yoga, dance, corporate …), approached from the
+  // same PMB number. Lists by where each one stands; the admin view adds import, templates, test and start/stop.
+  async function seekers() {
+    const d = await hub('/seekers?view=' + encodeURIComponent(S.skView) + '&kind=' + encodeURIComponent(S.skKind));
+    const rows = Object.entries(d.stats || {});
+    const K = ['leads', 'new', 'approaching', 'replied', 'interested', 'potential', 'form', 'stopped', 'failed'];
+    const tot = rows.reduce((a, [, c]) => { K.forEach((k) => { a[k] = (a[k] || 0) + (c[k] || 0); }); return a; }, {});
+    const tp = (st) => `<span class="pill ${st === 'approved' ? 'approved' : st === 'not created' ? 'rejected' : 'pending'}">${esc(st)}</span>`;
+    const VIEWS = [['approaching', 'Approaching', tot.approaching], ['replied', '💬 Replied', tot.replied], ['interested', '🙋 Interested', tot.interested],
+      ['potential', '🔴 Potential (CTA signed)', tot.potential], ['new', 'Not messaged yet', tot.new], ['stopped', 'Not interested', tot.stopped], ['failed', 'Failed', tot.failed], ['all', 'All', tot.leads]];
+    const on = d.on;
+    const where = (l) => l.ctaAt ? `✅ CTA signed ${when(l.ctaAt)} – share pictures` : l.formAt ? `📝 Signed up ${when(l.formAt)} – CTA pending` : l.agreed ? '🙋 Interested – asked to sign up' : l.repliedAt ? '💬 Talking' : l.sentAt ? 'Messaged' : '';
+    const table = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Kind</th><th>Seekers</th><th>Not messaged</th><th>Approaching</th><th>Replied</th><th>🙋 Interested</th><th>🔴 CTA signed</th><th>Signed up</th><th>Not interested</th><th>Failed</th></tr></thead><tbody>
+        ${rows.map(([label, c]) => `<tr class="comms-row" data-skkind="${esc(c.kind)}"><td><strong>${esc(label)}</strong></td><td>${c.leads}</td><td>${c.new}</td><td>${c.approaching}</td><td>${c.replied}</td><td>${c.interested || 0}</td><td><strong>${c.potential}</strong></td><td>${c.form}</td><td>${c.stopped}</td><td>${c.failed}</td></tr>`).join('')}
+        <tr><td><strong>Total</strong></td><td><strong>${tot.leads}</strong></td><td>${tot.new}</td><td>${tot.approaching}</td><td>${tot.replied}</td><td>${tot.interested}</td><td><strong>${tot.potential}</strong></td><td>${tot.form}</td><td>${tot.stopped}</td><td>${tot.failed}</td></tr></tbody></table></div>`
+      : '<p class="meta">No space seekers imported yet.' + (isHubAdmin() ? ' Import the sheet below.' : ' Open the admin view (🔒) to import the sheet.') + '</p>';
+    const list = d.list.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Kind</th><th>Area</th><th>Messaged</th><th>Replied</th><th>Where it stands</th></tr></thead><tbody>
+        ${d.list.map((l) => `<tr class="comms-row" data-ph="${esc(l.phone)}"><td><strong>${esc(l.name)}</strong><div class="meta">+${esc(l.phone)}</div></td><td class="meta">${esc(l.kind)}</td><td class="meta">${esc(l.area)}</td>
+          <td class="meta">${when(l.sentAt)}</td><td class="meta">${when(l.repliedAt)}</td><td>${where(l)}${l.error ? ` <span class="pill rejected">${esc(l.error.slice(0, 80))}</span>` : ''}<div class="meta">${esc((l.summary || l.need || '').slice(0, 160))}</div></td></tr>`).join('')}</tbody></table></div>
+        ${d.list.length >= 500 ? '<p class="meta">Showing the first 500 – pick a kind to narrow it.</p>' : ''}`
+      : '<p class="meta">Nobody here yet.</p>';
+    const samples = Object.entries(d.samples || {}).map(([label, x]) => `<details><summary class="meta">First message: ${esc(label)} (e.g. ${esc(x.to)})</summary><div class="meta" style="white-space:pre-wrap;margin:.4rem 0">${esc(x.text)}</div></details>`).join('');
+    const bar = on
+      ? `<span class="meta">Sent today from the PMB number: ${d.sentToday} / ${d.settings.dailyCap} (shared with the Campaign)</span>${isHubAdmin() ? '<button class="btn warn small" type="button" id="skStop">Stop</button>' : ''}`
+      : isHubAdmin() ? `<label>Per day <input id="skDay" type="number" value="${d.settings.dailyCap}" min="10" max="250" style="width:90px"></label><button class="btn" type="button" id="skGo">▶ Start</button><span class="meta">10:00–18:00 from the PMB number; starts once Meta approves the first-message template.</span>` : '<span class="meta">Off. Starting needs the admin view (🔒).</span>';
+    body().innerHTML = `<div class="comms-card" style="border:2px solid ${on ? 'var(--teal)' : 'var(--line)'}">
+        <h3>🔎 Space seekers – people who need space: ${on ? 'ON' : 'off'}</h3>
+        <p>${on ? `<strong>${esc(d.status)}</strong>` : 'Event managers, yoga and fitness trainers, dance, martial arts, music, kids’ classes, tuition, workshops, corporate offsites and sports coaches, from the same PMB number. The first WhatsApp only asks about what they do (no pitch); when they reply, the AI builds up the conversation and asks interested ones to sign up and sign the CTA. 🔴 Potential = CTA signed: share pictures of the spaces with them.'}</p>
+        ${d.pmbNumber ? '' : '<p><span class="pill rejected">PMB_WA_PHONE_NUMBER_ID is not set in the hub .env: messages can’t go from the PMB number yet</span></p>'}
+        ${d.pausedReason ? `<p><span class="pill rejected">${esc(d.pausedReason)}</span></p>` : ''}
+        <div class="comms-bar">${bar}</div>
+      </div>
+      <div class="comms-card"><h3>By kind</h3>${table}${samples}</div>
+      <div class="comms-card">
+        <div class="comms-tabs" role="tablist" style="margin-bottom:.6rem">${VIEWS.map(([k, l, n]) => `<button type="button" data-skv="${k}" ${S.skView === k ? 'aria-current="page"' : ''}>${l} <span class="pill">${n || 0}</span></button>`).join('')}
+          <span style="flex:1"></span><select id="skKind" aria-label="Kind"><option value="">All kinds</option>${d.kinds.map((k) => `<option value="${esc(k.key)}" ${S.skKind === k.key ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></div>
+        ${list}
+      </div>
+      ${isHubAdmin() ? `<div class="comms-cols">
+        <div class="comms-card"><h3>1. Import the list</h3>
+          <label>Google Sheet link (tab “All Space Seekers”)</label><div class="comms-bar"><input id="skLink" placeholder="https://docs.google.com/spreadsheets/d/…" style="flex:1"><button class="btn ghost" type="button" id="skSheet">Import from sheet</button></div>
+          <label>or upload it as .xlsx</label><div class="comms-bar"><input type="file" id="skFile" accept=".xlsx,.csv"><button class="btn ghost" type="button" id="skUp">Upload</button></div>
+          <p class="meta">Landlines, repeated numbers and centres we already approached as space providers are skipped.</p></div>
+        <div class="comms-card"><h3>2. Templates &amp; test</h3>
+          <p class="meta">Created once in the PMB WhatsApp account; Meta approves them, usually within a day.</p>
+          <div class="comms-bar"><button class="btn ghost" type="button" id="skTpl">Create templates</button></div>
+          <p class="meta">${Object.entries(d.templates || {}).map(([n, st]) => esc(n) + ' ' + tp(st)).join(' · ')}</p>
+          <label>Test on your own phone</label><div class="comms-bar"><select id="skTKind">${d.kinds.map((k) => `<option value="${esc(k.key)}">${esc(k.label)}</option>`).join('')}</select><input id="skPh" placeholder="Your mobile number" style="max-width:200px"><button class="btn ghost" type="button" id="skTest">Send test</button></div></div>
+      </div>` : ''}`;
+    const re = () => window.loadComms();
+    const $ = (id) => document.getElementById(id);
+    body().querySelectorAll('[data-skv]').forEach((b) => b.addEventListener('click', () => { S.skView = b.dataset.skv; re(); }));
+    body().querySelectorAll('[data-skkind]').forEach((tr) => tr.addEventListener('click', () => { S.skKind = tr.dataset.skkind; S.skView = 'all'; re(); }));
+    body().querySelectorAll('[data-ph]').forEach((tr) => tr.addEventListener('click', () => openLead(tr.dataset.ph)));
+    $('skKind').addEventListener('change', (e) => { S.skKind = e.target.value; re(); });
+    const imported = (r) => [`+${r.added} new`, r.updated && `${r.updated} updated`, r.landline && `${r.landline} landlines skipped`, r.duplicates && `${r.duplicates} repeated numbers`,
+      r.provider && `${r.provider} already approached as space providers`, r.otherBrand && `${r.otherBrand} already RentMySite contacts`].filter(Boolean).join(', ');
+    $('skSheet')?.addEventListener('click', () => run(() => hub('/seekers/import-sheet', { method: 'POST', body: { link: $('skLink').value.trim() } }), imported).then(re));
+    $('skUp')?.addEventListener('click', async () => {
+      const file = $('skFile').files[0];
+      if (!file) return toast('Choose the .xlsx file first', true);
+      const r = await fetch('/api/hub/seekers/import', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: await file.arrayBuffer() });
+      const j = await r.json().catch(() => ({}));
+      toast(r.ok ? imported(j) : j.error || 'Upload failed', !r.ok);
+      re();
+    });
+    $('skTpl')?.addEventListener('click', () => run(() => hub('/seekers/templates', { method: 'POST', body: {} }), (r) => r.map((x) => `${x.name}: ${x.ok ? 'sent for approval' : x.error}`).join(' · ')).then(re));
+    $('skTest')?.addEventListener('click', () => run(() => hub('/seekers/test', { method: 'POST', body: { phone: $('skPh').value, kind: $('skTKind').value } }), (r) => (r.dryRun ? 'Test mode: logged, not sent' : 'Test sent from the PMB number')));
+    $('skGo')?.addEventListener('click', () => {
+      const n = +$('skDay').value;
+      if (confirm(`Start WhatsApp to the space seekers, up to ${n} a day from the PMB number (10:00–18:00, shared with the Campaign)?`)) run(() => hub('/seekers/start', { method: 'POST', body: { perDay: n } }), (r) => r.status || 'Started').then(re);
+    });
+    $('skStop')?.addEventListener('click', () => run(() => hub('/seekers/stop', { method: 'POST', body: {} }), 'Stopped').then(re));
   }
 
   // ───────── Campaign (Hub admins): PMB first approach on WhatsApp to academies & institutions ─────────
