@@ -172,7 +172,7 @@ function seekerWelcome({ name, email, code, need, area, existingAccount, profile
   const first = firstName(name);
   const what = String(need || 'your activity').trim(), where = String(area || 'Bengaluru').split(',')[0].trim();
   let body = p(`Hi ${esc(first)}, thank you for telling us about the space you need for ${esc(what.toLowerCase())} in ${esc(where)}. It has reached our team, and we’ve recorded that you agreed to our Terms and Conditions.`);
-  body += p('Our team now shortlists halls, studios, clubhouses, classrooms and other spaces from our partner businesses that fit your timings, size and budget, and gets back to you, usually within two working days.');
+  body += p('Next step: open your dashboard and sign your CTA (My CTA, two minutes). As soon as you sign, our team shares pictures and details of halls, studios, clubhouses and other spaces that fit your timings, size and budget on WhatsApp.');
   body += p(existingAccount ? 'Use the code below to sign in to your dashboard, where you can browse spaces, send booking requests and follow each one.'
     : 'Your dashboard is ready: browse spaces, send booking requests and follow each one. Verify your email with this code to open it:');
   body += codeBox(code);
@@ -183,7 +183,7 @@ function seekerWelcome({ name, email, code, need, area, existingAccount, profile
     to: email,
     subject: 'Your space request: we are shortlisting options',
     html: layout('We’re finding your space', body),
-    text: `Hi ${first}, thank you for telling us about the space you need for ${what.toLowerCase()} in ${where}. Our team is shortlisting options. Your verification code is ${code}. It expires in 10 minutes. ${link ? `Open your dashboard directly: ${link}` : `Sign in at ${APP_URL()}/login#login`}`
+    text: `Hi ${first}, thank you for telling us about the space you need for ${what.toLowerCase()} in ${where}. Open your dashboard and sign your CTA, then our team shares pictures of spaces that fit on WhatsApp. Your verification code is ${code}. It expires in 10 minutes. ${link ? `Open your dashboard directly: ${link}` : `Sign in at ${APP_URL()}/login#login`}`
   };
 }
 

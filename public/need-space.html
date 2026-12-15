@@ -93,7 +93,7 @@
     <div class="nok" id="nDone" hidden tabindex="-1">
       <strong>Thank you, your request reached our team.</strong>
       <p id="nDoneText" style="margin:.4rem 0 0"></p>
-      <p style="margin:.6rem 0 0"><a class="btn" href="/login#login" id="nLogin">Open my dashboard</a></p>
+      <p style="margin:.6rem 0 0"><a class="btn" href="/login?next=buyer%23cta#login" id="nLogin">Open my dashboard and sign the CTA</a></p>
     </div>
   </div>
 </main>
@@ -129,9 +129,9 @@
       if (!r.httpOk) return fail(r.error || 'Something went wrong. Please try again.');
       $('needForm').hidden = true;
       $('nDoneText').textContent = (r.emailSent ? 'We emailed ' + r.email + ' a code to open your dashboard (check spam too). ' : '')
-        + 'Our team is shortlisting spaces for you and will be in touch on WhatsApp, usually within two working days.'
+        + 'Next: open your dashboard and sign your CTA (My CTA). As soon as you sign, our team shares pictures of spaces that fit on WhatsApp.'
         + (r.devOtp ? ' Local test code: ' + r.devOtp : '');
-      $('nLogin').href = '/login?email=' + encodeURIComponent(r.email || v('nEmail')) + (r.profileId ? '&profileId=' + encodeURIComponent(r.profileId) : '') + '&step=code#login';
+      $('nLogin').href = '/login?email=' + encodeURIComponent(r.email || v('nEmail')) + (r.profileId ? '&profileId=' + encodeURIComponent(r.profileId) : '') + '&step=code&next=' + encodeURIComponent('buyer#cta') + '#login';
       $('nDone').hidden = false; $('nDone').focus();
     }).catch(function () { $('nSend').disabled = false; $('nSend').textContent = 'Send my request'; fail('Could not reach our server. Check your connection and try again.'); });
   });
