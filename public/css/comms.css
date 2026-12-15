@@ -46,3 +46,7 @@
 .comms-h2 { font-size: 1.15rem; margin: 1.6rem 0 .7rem; padding-top: 1rem; border-top: 1.5px solid var(--line); }
 .comms-h2:first-of-type { border-top: 0; padding-top: 0; margin-top: .6rem; }
 details.comms-card > summary { cursor: pointer; }
+.comms-act { white-space: nowrap; }
+.comms-act .btn { margin-right: .35rem; }
+.pill.provider { background: #E6EBFA; color: #142C7A; }
+.pill.seeker { background: #FBF0DC; color: #7A4B05; }

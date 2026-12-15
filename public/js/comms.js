@@ -90,7 +90,7 @@
     });
     document.getElementById('cLeaveAdmin')?.addEventListener('click', () => run(() => hub('/admin-view', { method: 'DELETE' }), 'Back to your own view').then(() => { if (S.sub === 'setup') S.sub = 'overview'; window.loadComms(); }));
     try {
-      await ({ overview, inbox, leads, potential: leads, uploads, calls, team, setup, seekers }[S.sub])();
+      await ({ overview, inbox, leads, potential: leads, seekers: leads, uploads, calls, team, setup }[S.sub])();
     } catch (e) {
       document.getElementById('commsBody').innerHTML = `<div class="comms-banner err">${esc(e.message)}</div>`;
     }
@@ -171,13 +171,18 @@
     } catch { box.innerHTML = ''; }
   }
 
-  // ───────── Leads ─────────
+  const KIND_NAMES = { events: 'Event managers & planners', corporate: 'Corporate offsites & trainings', yoga: 'Yoga & fitness', dance: 'Dance & Zumba', martial: 'Martial arts',
+    music: 'Music teachers', kids: 'Kids’ classes & camps', tuition: 'Tuition & coaching', workshops: 'Workshops, art & shoots', sports: 'Sports coaches', brokers: 'Space brokers' };
+  // ───────── Leads (Space providers, Space seekers and Potential leads share this list) ─────────
   async function leads() {
-    const pot = S.sub === 'potential';
+    const pot = S.sub === 'potential', seek = S.sub === 'seekers';
     const q = new URLSearchParams({ q: S.leadQ, stage: S.leadStage, assigned: S.leadAssigned, contactedBy: S.leadContacted, campaign: S.leadCampaign, origin: S.leadOrigin, view: pot ? 'hot' : (S.leadView === 'hot' ? '' : S.leadView), limit: 300 });
     if (!pot) q.set('notHot', '1');
+    q.set('segment', pot ? 'all' : seek ? 'seeker' : 'provider');
     const [res, pp] = await Promise.all([hub('/leads?' + q), plotPhones()]);
-    body().innerHTML = `${pot ? '<p class="comms-banner">Potential leads: they said they are ready to invest or are looking for a partner / investor – or the team marked them. Only these alert the team. If they sent a Google pin, approve the site in <a href="#plots">Approvals</a>.</p>' : '<p class="meta">Space providers: businesses and owners with a space to share. The AI talks to them and follows up; they move to Potential leads when they are ready to go ahead.</p>'}<div class="comms-bar">
+    body().innerHTML = `${pot ? '<p class="comms-banner">Potential leads, providers and seekers together. Providers: ready to go ahead (or marked by the team); if they sent a Google pin, approve the site in <a href="#plots">Approvals</a>. Seekers: signed the CTA; share pictures of matching spaces from <a href="#seekers">Seeker shortlists</a>. Only these alert the team.</p>'
+      : seek ? '<p class="meta">Space seekers: event managers, trainers, teachers, companies and coaches who need a space, approached from the PMB number. The AI gets to know them and asks interested ones to sign up and sign the CTA; they move to Potential leads once they sign.</p>'
+      : '<p class="meta">Space providers: businesses and owners with a space to share. The AI talks to them and follows up; they move to Potential leads when they are ready to go ahead.</p>'}<div class="comms-bar">
         <input id="cQ" placeholder="Search name, phone, email, area…" value="${esc(S.leadQ)}">
         <select id="cView" aria-label="Show"><option value="">All leads${res.counts ? ` (${res.counts.all})` : ''}</option><option value="waiting" ${S.leadView === 'waiting' ? 'selected' : ''}>Waiting for reply${res.counts ? ` (${res.counts.waiting})` : ''}</option><option value="overdue" ${S.leadView === 'overdue' ? 'selected' : ''}>Overdue${res.counts ? ` (${res.counts.overdue})` : ''}</option><option value="new" ${S.leadView === 'new' ? 'selected' : ''}>Not contacted yet${res.counts ? ` (${res.counts.new})` : ''}</option></select>
         <select id="cOrigin" aria-label="Came from"><option value="">From anywhere</option>${[['Website', 'Website enquiries'], ['WhatsApp', 'WhatsApp'], ['Call', 'Calls'], ['Sheet / ads', 'Sheet / re-approach'], ['Email', 'Email']].map(([v, l]) => `<option value="${v}" ${S.leadOrigin === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -186,15 +191,14 @@
         <select id="cAssigned" aria-label="Assigned to"><option value="">Assigned to anyone</option><option value="me" ${S.leadAssigned === 'me' ? 'selected' : ''}>Assigned to me</option><option value="none" ${S.leadAssigned === 'none' ? 'selected' : ''}>Not assigned</option>${S.me.employees.map((e) => `<option value="${esc(e.id)}" ${S.leadAssigned === e.id ? 'selected' : ''}>Assigned to ${esc(e.name)}</option>`).join('')}</select>
         <select id="cCamp"><option value="">Any campaign state</option>${['none', 'queued', 'sent', 'replied', 'failed', 'skipped'].map((s) => `<option ${s === S.leadCampaign ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
       <p class="meta">${res.total} leads${res.total > res.rows.length ? ` (showing ${res.rows.length})` : ''}</p>
-      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Area</th><th>Stage</th><th>Contacted by</th><th>Last contact</th><th>Assigned to</th><th>WhatsApp campaign</th><th>Notes</th><th>Actions</th></tr></thead><tbody>
-      ${res.rows.map((l) => `<tr class="comms-row${l.hot ? ' comms-hot' : ''}" data-ph="${esc(l.phone)}"><td><strong>${esc(l.name || '—')}</strong>${l.hot ? ` <span class="pill comms-hot-pill" title="Ready to invest or looking for a partner">${l.funding === 'self' ? 'Ready to invest' : l.funding === 'investor' ? 'Looking for a partner' : 'Potential'}</span>` : ''}${pp[L10(l.phone)] ? ` <span class="pill ${pp[L10(l.phone)] === 'live' ? 'approved' : 'pending'}" title="Uploaded">${(S.plotWords && S.plotWords.noun) || 'plot'} ${pp[L10(l.phone)] === 'live' ? 'published' : pp[L10(l.phone)] === 'pending_review' ? 'to approve' : esc(pretty(pp[L10(l.phone)]))}</span>` : ''}${l.waitingSince ? `<br><span class="pill rejected">${l.waitingKind === 'missed_call' ? 'missed call' : 'waiting'} ${ago(l.waitingSince)}</span> <button class="btn ghost small" type="button" data-done="${esc(l.phone)}">Done</button>` : ''}</td><td>${esc(ph(l.phone))}</td>
+      <div class="table-wrap"><table><thead><tr><th>Contact</th><th>Name</th>${pot ? '<th>Type</th>' : ''}<th>Phone</th><th>Area</th><th>Stage</th><th>Contacted by</th><th>Last contact</th><th>Assigned to</th><th>WhatsApp campaign</th><th>Notes</th></tr></thead><tbody>
+      ${res.rows.map((l) => `<tr class="comms-row${l.hot ? ' comms-hot' : ''}" data-ph="${esc(l.phone)}"><td class="comms-act"><button class="btn small" type="button" data-call="${esc(l.phone)}">Call</button><button class="btn ghost small" type="button" data-wa="${esc(l.phone)}">WhatsApp</button></td><td><strong>${esc(l.name || '—')}</strong>${l.segment === 'seeker' && KIND_NAMES[l.kind] ? `<div class="meta">${esc(KIND_NAMES[l.kind])}</div>` : ''}${l.hot ? ` <span class="pill comms-hot-pill" title="Potential">${l.segment === 'seeker' ? 'CTA signed' : l.funding === 'self' ? 'Ready to invest' : l.funding === 'investor' ? 'Looking for a partner' : 'Potential'}</span>` : ''}${pp[L10(l.phone)] ? ` <span class="pill ${pp[L10(l.phone)] === 'live' ? 'approved' : 'pending'}" title="Uploaded">${(S.plotWords && S.plotWords.noun) || 'plot'} ${pp[L10(l.phone)] === 'live' ? 'published' : pp[L10(l.phone)] === 'pending_review' ? 'to approve' : esc(pretty(pp[L10(l.phone)]))}</span>` : ''}${l.waitingSince ? `<br><span class="pill rejected">${l.waitingKind === 'missed_call' ? 'missed call' : 'waiting'} ${ago(l.waitingSince)}</span> <button class="btn ghost small" type="button" data-done="${esc(l.phone)}">Done</button>` : ''}</td>${pot ? `<td><span class="pill ${l.segment === 'seeker' ? 'seeker' : 'provider'}">${l.segment === 'seeker' ? 'Seeker' : 'Provider'}</span></td>` : ''}<td>${esc(ph(l.phone))}</td>
         <td>${l.mapPin ? `<a href="${esc(l.mapPin)}" target="_blank" rel="noopener">pin</a> ` : ''}${/^https?:\/\//.test(l.area || '') ? `<a href="${esc(l.area)}" target="_blank" rel="noopener">map</a>` : esc(l.area)}</td>
         <td>${pill(l.stage)}</td>
         <td>${l.contactedByName ? `<strong>${esc(l.contactedByName)}</strong><div class="meta">${when(l.contactedAt)} · ${esc(l.contactedHow)}</div>` : '<span class="meta">not yet</span>'}</td>
         <td class="meta">${l.lastContactByName ? `${esc(l.lastContactByName)} · ${when(l.lastContactAt)}` : when(Math.max(l.lastInboundAt || 0, l.lastOutboundAt || 0) || null)}</td>
         <td>${esc(l.assignedName || '—')}</td><td>${pill(l.campaign)}</td>
-        <td class="meta"><div class="comms-notes">${esc(l.aiSummary || l.skip || l.sheetStatus || '')}</div></td>
-        <td style="white-space:nowrap"><button class="btn small" type="button" data-call="${esc(l.phone)}">Call</button> <button class="btn ghost small" type="button" data-wa="${esc(l.phone)}">WhatsApp</button></td></tr>`).join('') || '<tr><td colspan="10" class="empty"><strong>No leads yet</strong>Import the sheet in the Campaign tab.</td></tr>'}
+        <td class="meta"><div class="comms-notes">${esc(l.aiSummary || l.seekerNeed || l.skip || l.sheetStatus || '')}</div></td></tr>`).join('') || `<tr><td colspan="${pot ? 12 : 11}" class="empty"><strong>Nobody here yet</strong>${isHubAdmin() ? 'Import the lists in Setup.' : 'Try other filters.'}</td></tr>`}
       </tbody></table></div>`;
     let t;
     document.getElementById('cQ').addEventListener('input', (e) => {
@@ -262,39 +266,10 @@
 
   // ───────── Space seekers: people who NEED space (event managers, yoga, dance, corporate …), approached from the
   // same PMB number. Lists by where each one stands. Import, templates, test and start/stop are in Setup (admin).
-  const SK_STAGES = [['approaching', 'Approaching', 'approaching'], ['replied', 'Replied', 'replied'], ['interested', 'Interested', 'interested'],
-    ['potential', 'Potential (CTA signed)', 'potential'], ['new', 'Not messaged yet', 'new'], ['stopped', 'Not interested', 'stopped'], ['failed', 'Failed', 'failed'], ['all', 'All', 'leads']];
   const skTotals = (d) => {
     const K = ['leads', 'new', 'approaching', 'replied', 'interested', 'potential', 'form', 'stopped', 'failed'];
     return Object.values(d.stats || {}).reduce((a, c) => { K.forEach((k) => { a[k] = (a[k] || 0) + (c[k] || 0); }); return a; }, {});
   };
-  async function seekers() {
-    const d = await hub('/seekers?view=' + encodeURIComponent(S.skView) + '&kind=' + encodeURIComponent(S.skKind));
-    const tot = skTotals(d);
-    const where = (l) => l.ctaAt ? `CTA signed ${when(l.ctaAt)}: share pictures` : l.formAt ? `Signed up ${when(l.formAt)}: CTA pending` : l.agreed ? 'Interested: asked to sign up' : l.repliedAt ? 'In conversation' : l.sentAt ? 'Messaged' : 'Not messaged';
-    const list = d.list.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Kind</th><th>Area</th><th>Messaged</th><th>Replied</th><th>Status</th></tr></thead><tbody>
-        ${d.list.map((l) => `<tr class="comms-row" data-ph="${esc(l.phone)}"><td><strong>${esc(l.name)}</strong><div class="meta">+${esc(l.phone)}</div></td><td class="meta">${esc(l.kind)}</td><td class="meta">${esc(l.area)}</td>
-          <td class="meta">${when(l.sentAt)}</td><td class="meta">${when(l.repliedAt)}</td><td>${esc(where(l))}${l.error ? ` <span class="pill rejected">${esc(l.error.slice(0, 80))}</span>` : ''}<div class="meta">${esc((l.summary || l.need || '').slice(0, 160))}</div></td></tr>`).join('')}</tbody></table></div>
-        ${d.list.length >= 500 ? '<p class="meta">Showing the first 500. Pick a kind to narrow it.</p>' : ''}`
-      : '<div class="empty"><strong>Nobody here yet</strong>' + (tot.leads ? 'Try another status or kind.' : (isHubAdmin() ? 'Import the list in Setup.' : 'The list has not been imported yet.')) + '</div>';
-    const rows = Object.entries(d.stats || {});
-    body().innerHTML = `<p class="meta">Space seekers: event managers, trainers, teachers, companies and coaches who need a space. Approached from the PMB number; the AI gets to know them and asks interested ones to sign up and sign the CTA. Potential means the CTA is signed: share pictures of matching spaces from <a href="#seekers">Seeker shortlists</a>.</p>
-      <div class="stats">${stat(tot.leads || 0, 'space seekers')}${stat(tot.approaching || 0, 'approaching')}${stat(tot.replied || 0, 'replied')}${stat(tot.interested || 0, 'interested')}${stat(tot.potential || 0, 'potential (CTA signed)')}</div>
-      <p class="meta">Outreach is <strong>${d.on ? 'on' : 'off'}</strong>${d.on ? ` · ${d.sentToday} sent today from the PMB number` : ''}${d.pausedReason ? ` · <span class="pill rejected">${esc(d.pausedReason)}</span>` : ''}</p>
-      <div class="comms-card">
-        <div class="comms-tabs" role="tablist" style="margin-bottom:.8rem">${SK_STAGES.map(([k, l, c]) => `<button type="button" data-skv="${k}" ${S.skView === k ? 'aria-current="page"' : ''}>${l} <span class="pill">${tot[c] || 0}</span></button>`).join('')}</div>
-        <div class="comms-bar"><select id="skKind" aria-label="Kind"><option value="">All kinds</option>${d.kinds.map((k) => `<option value="${esc(k.key)}" ${S.skKind === k.key ? 'selected' : ''}>${esc(k.label)}</option>`).join('')}</select></div>
-        ${list}
-      </div>
-      ${rows.length ? `<details class="comms-card"><summary><strong>By kind</strong></summary><div class="table-wrap" style="margin-top:.7rem"><table><thead><tr><th>Kind</th><th>Total</th><th>Not messaged</th><th>Approaching</th><th>Replied</th><th>Interested</th><th>CTA signed</th><th>Signed up</th><th>Not interested</th><th>Failed</th></tr></thead><tbody>
-        ${rows.map(([label, c]) => `<tr class="comms-row" data-skkind="${esc(c.kind)}"><td><strong>${esc(label)}</strong></td><td>${c.leads}</td><td>${c.new}</td><td>${c.approaching}</td><td>${c.replied}</td><td>${c.interested || 0}</td><td><strong>${c.potential}</strong></td><td>${c.form}</td><td>${c.stopped}</td><td>${c.failed}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`;
-    const re = () => window.loadComms();
-    body().querySelectorAll('[data-skv]').forEach((b) => b.addEventListener('click', () => { S.skView = b.dataset.skv; re(); }));
-    body().querySelectorAll('[data-skkind]').forEach((tr) => tr.addEventListener('click', () => { S.skKind = tr.dataset.skkind; S.skView = 'all'; re(); }));
-    body().querySelectorAll('[data-ph]').forEach((tr) => tr.addEventListener('click', () => openLead(tr.dataset.ph)));
-    document.getElementById('skKind').addEventListener('change', (e) => { S.skKind = e.target.value; re(); });
-  }
-
   // ───────── Setup (admin only): both outreach programmes on the PMB number, their lists, templates and tests
   async function setup() {
     body().innerHTML = `<p class="meta">Admin only. Everything that sends WhatsApp from the PMB number is set up here: the lists, the message templates Meta approves, test messages, and the daily switch. Both programmes share one daily limit.</p>
