@@ -47,12 +47,17 @@ async function optionalUser(req) {
 const titleCase = s => String(s || '').replace(/\b\w/g, c => c.toUpperCase());
 
 // What buyers see: never the seller's contact details
-function publicListing(l, owner) {
+const pricing = require('../utils/pricing');
+// view: 'seeker' (default: price + 25%), 'owner' (their own price and what they receive) or 'team' (both)
+function publicListing(l, owner, view = 'seeker') {
   const industry = owner ? industryFor(owner) : null;
   const isSpace = l.kind === 'space';
   return {
     id: l._id, kind: l.kind, title: l.title, description: l.description || '', area: titleCase(l.area || owner?.location || ''),
-    capacity: l.capacity || null, price: Number(l.price) || 0, priceUnit: l.priceUnit, priceText: emails.priceText(l),
+    capacity: l.capacity || null, priceUnit: l.priceUnit,
+    ...(view === 'seeker' ? { price: pricing.seekerPrice(l.price), priceText: emails.seekerPriceText(l) }
+      : { price: Number(l.price) || 0, priceText: emails.priceText(l), youReceive: pricing.ownerReceives(l.price),
+        ...(view === 'team' ? { seekerPrice: pricing.seekerPrice(l.price), seekerPriceText: emails.seekerPriceText(l) } : {}) }),
     availability: l.availability || '', tags: l.tags || [], amenities: l.amenities || [], photos: (l.photos || []).map(photoUrl),
     seller: owner ? (isSpace ? (owner.business?.businessName || 'A partner business') : `${String(owner.name || '').split(/\s+/)[0]}, ${industry?.label || 'professional'}`) : 'Partner',
     sellerType: industry?.display || (isSpace ? 'Business' : 'Professional'),
@@ -87,7 +92,7 @@ router.get('/listings', async (req, res) => {
 router.get('/listings/:id', async (req, res) => {
   const l = await Listing.findById(req.params.id);
   if (!l || l.status !== 'live') throw fail('This listing isn’t available', 404);
-  res.json({ listing: (await withOwners([l]))[0] });
+  res.json({ listing: (await withOwners([l]))[0] });   // seeker view
 });
 
 // A photo of a listed space: public while the listing is live; the owner and the PMB team always
@@ -180,7 +185,7 @@ router.get('/my/requests', requireAuth(), async (req, res) => {
     const owner = l ? await User.findById(l.owner) : null;
     out.push({ id: b._id, status: b.status, statusLabel: STATUS_LABEL[b.status] || b.status, what: b.eventType, date: b.eventDate, people: b.guests,
       budget: b.amount, createdAt: b.createdAt, listing: l ? publicListing(l, owner) : null, note: b.buyerNote || '',
-      share: b.status === 'awaiting_payment' && b.sharePayer === 'buyer' ? { amount: b.pmbShare, payUrl: b.payment?.linkUrl || null } : null,
+      share: b.status === 'awaiting_payment' && b.sharePayer === 'buyer' ? { amount: b.payAmount || b.pmbShare, payUrl: b.payment?.linkUrl || null, booking: b.splitModel === 'pmb_margin' } : null,
 
       canCancel: CAN_CANCEL.includes(b.status) });
   }
@@ -219,7 +224,7 @@ function listingFields(b, user) {
 router.get('/my/listings', seller, async (req, res) => {
   const rows = (await Listing.find({ owner: req.user._id })).filter(l => l.status !== 'removed')
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-  res.json({ listings: rows.map(l => ({ ...publicListing(l, req.user), reviewNote: l.reviewNote || '' })), kind: req.user.role === 'business' ? 'space' : 'service' });
+  res.json({ listings: rows.map(l => ({ ...publicListing(l, req.user, 'owner'), reviewNote: l.reviewNote || '' })), kind: req.user.role === 'business' ? 'space' : 'service' });
 });
 
 router.post('/my/listings', seller, rateLimit(20, 60 * 60 * 1000), async (req, res) => {
@@ -228,7 +233,7 @@ router.post('/my/listings', seller, rateLimit(20, 60 * 60 * 1000), async (req, r
   const listing = await Listing.create({ ...fields, owner: req.user._id, kind: req.user.role === 'business' ? 'space' : 'service', status: 'live', publishedAt: new Date().toISOString(), photos: [] });
   await sendMail(emails.listingSubmitted({ listing, seller: req.user }));
   tellHub(listing, req.user);
-  res.status(201).json({ listing: publicListing(listing, req.user) });
+  res.status(201).json({ listing: publicListing(listing, req.user, 'owner') });
 });
 
 router.patch('/my/listings/:id', seller, async (req, res) => {
@@ -246,7 +251,7 @@ router.patch('/my/listings/:id', seller, async (req, res) => {
     tellHub(l, req.user);
   }
   await l.save();
-  res.json({ listing: publicListing(l, req.user) });
+  res.json({ listing: publicListing(l, req.user, 'owner') });
 });
 
 // Photos of a listed space: one file per request (the page sends each chosen file in turn); the first is the cover
@@ -264,14 +269,14 @@ router.post('/my/listings/:id/photos', seller, uploadMiddleware, async (req, res
   l.photos = [...(l.photos || []), String(m._id)];
   await l.save();
   if (l.photos.length === 1 || l.photos.length % 4 === 0) tellHub(l, req.user);
-  res.status(201).json({ listing: publicListing(l, req.user) });
+  res.status(201).json({ listing: publicListing(l, req.user, 'owner') });
 });
 router.post('/my/listings/:id/photos/:mid/cover', seller, async (req, res) => {
   const l = await ownListing(req);
   if (!(l.photos || []).includes(req.params.mid)) throw fail('Photo not found', 404);
   l.photos = [req.params.mid, ...l.photos.filter(x => x !== req.params.mid)];
   await l.save();
-  res.json({ listing: publicListing(l, req.user) });
+  res.json({ listing: publicListing(l, req.user, 'owner') });
 });
 router.delete('/my/listings/:id/photos/:mid', seller, async (req, res) => {
   const l = await ownListing(req);
@@ -279,7 +284,7 @@ router.delete('/my/listings/:id/photos/:mid', seller, async (req, res) => {
   l.photos = l.photos.filter(x => x !== req.params.mid);
   await l.save();
   await deleteOwnedMedia({ id: req.params.mid, owner: req.user }).catch(() => {});
-  res.json({ listing: publicListing(l, req.user) });
+  res.json({ listing: publicListing(l, req.user, 'owner') });
 });
 // Can this person book now? (logged in, CTA signed, KYC done) – the page checks before showing the form
 router.get('/ready', async (req, res) => {
@@ -297,7 +302,8 @@ router.get('/my/incoming', seller, async (req, res) => {
   for (const b of rows) {
     const l = b.listing ? await Listing.findById(b.listing) : null;
     out.push({ id: b._id, status: b.status, statusLabel: STATUS_LABEL[b.status] || b.status, what: b.eventType, date: b.eventDate, people: b.guests,
-      budget: b.amount, message: b.message, from: `${String(b.requesterName || '').split(/\s+/)[0]}${b.buyerType ? `, ${b.buyerType.toLowerCase()}` : ''}`,
+      budget: (b.splitModel || 'pmb_margin') === 'pmb_margin' ? (b.ownerPrice || pricing.baseFromSeeker(b.amount)) : b.amount, youReceive: b.ownerPayout || null,
+      message: b.message, from: `${String(b.requesterName || '').split(/\s+/)[0]}${b.buyerType ? `, ${b.buyerType.toLowerCase()}` : ''}`,
       listingTitle: l?.title || '', createdAt: b.createdAt, note: b.buyerNote || '',
       share: b.status === 'awaiting_payment' && b.sharePayer !== 'buyer' ? { amount: b.pmbShare, payUrl: b.payment?.linkUrl || null } : null,
     });

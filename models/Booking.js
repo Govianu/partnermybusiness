@@ -3,7 +3,7 @@ const { createModel } = require('../utils/jsonModel');
 module.exports = createModel('Booking', {
   required: ['business', 'requesterName', 'eventType'],
   enums: {
-    splitModel: ['four_way', 'infra_first'],
+    splitModel: ['pmb_margin', 'four_way', 'infra_first'],
     // Marketplace deal: requested (with the seller) -> pending_approval (seller accepted: a match, waiting for the PMB team)
     //   -> awaiting_payment (PMB approved, waiting for PMB's share) -> matched (share received, both sides connected)
     // pending_review and accepted are from the earlier flow and stay valid for older records.
@@ -13,7 +13,7 @@ module.exports = createModel('Booking', {
   },
   defaults: {
     amount: 0,
-    splitModel: 'four_way',
+    splitModel: 'pmb_margin',
     partnerShare: 50,
     status: 'requested',
     agreementAccepted: false,

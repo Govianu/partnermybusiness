@@ -246,7 +246,7 @@ router.get('/market', async (req, res) => {
   const listingRows = [];
   for (const l of listings.slice(0, 300)) {
     const o = await ownerOf(l.owner);
-    listingRows.push({ ...publicListing(l, o), ownerName: o?.business?.businessName || o?.name || '', ownerEmail: o?.email || '', ownerHandle: o?.handle || '', reviewNote: l.reviewNote || '' });
+    listingRows.push({ ...publicListing(l, o, 'team'), ownerName: o?.business?.businessName || o?.name || '', ownerEmail: o?.email || '', ownerHandle: o?.handle || '', reviewNote: l.reviewNote || '' });
   }
   const bookings = (await Booking.find({})).filter(b => b.listing || b.source === 'booking_link' || b.status === 'pending_review')
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 300);
@@ -255,10 +255,11 @@ router.get('/market', async (req, res) => {
     const l = b.listing ? await Listing.findById(b.listing) : null;
     const s = await ownerOf(b.business);
     requestRows.push({ id: b._id, status: b.status, statusLabel: STATUS_LABEL[b.status] || b.status, what: b.eventType, date: b.eventDate, people: b.guests,
-      budget: b.amount, message: b.message, listingTitle: l?.title || 'Direct booking link', price: l ? require('../utils/emails').priceText(l) : '',
+      budget: b.amount, message: b.message, listingTitle: l?.title || 'Direct booking link', price: l ? require('../utils/emails').teamPriceText(l) : '',
+      ownerPrice: b.ownerPrice || (l && Number(l.price) > 0 && (b.splitModel || 'pmb_margin') === 'pmb_margin' ? Number(l.price) : null), ownerPayout: b.ownerPayout || null, payAmount: b.payAmount || null,
       buyer: { name: b.requesterName, email: b.requesterEmail, phone: b.requesterPhone, type: b.buyerType || '' },
       seller: { name: s?.business?.businessName || s?.name || '', email: s?.email || '', phone: s?.phone || '', handle: s?.handle || '' }, createdAt: b.createdAt,
-      splitModel: b.splitModel || 'four_way', partnerShare: b.partnerShare ?? 50, pmbShare: b.pmbShare ?? null, sharePayer: b.sharePayer || 'seller',
+      splitModel: b.splitModel || 'pmb_margin', partnerShare: b.partnerShare ?? 50, pmbShare: b.pmbShare ?? null, sharePayer: b.sharePayer || 'seller',
       suggestedShare: b.amount > 0 ? pmbShareOf(b.amount, b.splitModel, b.partnerShare).share : null,
       payment: b.payment ? { status: b.payment.status, linkUrl: b.payment.linkUrl || null, reference: b.payment.reference || null } : null,
       timeline: (b.timeline || []).slice(-6) });

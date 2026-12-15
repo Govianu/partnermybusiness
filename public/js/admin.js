@@ -270,35 +270,36 @@
   function dealActions(r) {
     if (r.status === 'pending_approval') {
       return `<div class="deal-box">
-        <p class="meta"><strong>Matched: the seller accepted.</strong> Approve to request PMB’s share. Buyer and seller never get each other’s details; you coordinate both sides.</p>
+        <p class="meta"><strong>Matched: the seller accepted.</strong> Enter the owner’s price for this booking. The seeker pays that + 25% to PMB, the owner receives 75% of their price, PMB keeps the rest. Neither side sees the other’s price.</p>
         <div class="row">
-          <div class="field"><label for="amt-${esc(r.id)}">Agreed amount (₹)</label><input id="amt-${esc(r.id)}" type="number" min="1" value="${r.budget || ''}" data-deal-amount="${esc(r.id)}"></div>
-          <div class="field"><label for="mdl-${esc(r.id)}">Split</label><select id="mdl-${esc(r.id)}" data-deal-model="${esc(r.id)}">
+          <div class="field"><label for="amt-${esc(r.id)}">${r.splitModel === 'pmb_margin' ? 'Owner’s price for this booking (₹)' : 'Agreed amount (₹)'}</label><input id="amt-${esc(r.id)}" type="number" min="1" value="${r.splitModel === 'pmb_margin' ? (r.ownerPrice || (r.budget ? Math.round(r.budget / 1.25) : '')) : r.budget || ''}" data-deal-amount="${esc(r.id)}"></div>
+          <div class="field"><label for="mdl-${esc(r.id)}">Model</label><select id="mdl-${esc(r.id)}" data-deal-model="${esc(r.id)}">
+            <option value="pmb_margin" ${r.splitModel === 'pmb_margin' ? 'selected' : ''}>PMB margin (+25% / −25%)</option>
             <option value="four_way" ${r.splitModel === 'four_way' ? 'selected' : ''}>4-way (PMB 25%)</option>
             <option value="infra_first" ${r.splitModel === 'infra_first' ? 'selected' : ''}>Infrastructure first</option></select></div>
-          <div class="field"><label for="pay-${esc(r.id)}">PMB share paid by</label><select id="pay-${esc(r.id)}" data-deal-payer="${esc(r.id)}">
+          <div class="field" ${r.splitModel === 'pmb_margin' ? 'hidden' : ''} data-deal-payerbox="${esc(r.id)}"><label for="pay-${esc(r.id)}">PMB share paid by</label><select id="pay-${esc(r.id)}" data-deal-payer="${esc(r.id)}">
             <option value="seller" ${r.sharePayer !== 'buyer' ? 'selected' : ''}>Seller</option><option value="buyer" ${r.sharePayer === 'buyer' ? 'selected' : ''}>Buyer</option></select></div>
         </div>
-        <p class="meta" data-deal-preview="${esc(r.id)}">${r.suggestedShare != null ? `PMB share: ${inr(r.suggestedShare)}` : 'Enter the amount to see PMB’s share.'}</p>
+        <p class="meta" data-deal-preview="${esc(r.id)}">Enter the amount to see the split.</p>
         <div class="accept-row">
           <input placeholder="Note for buyer and seller (needed to decline)" data-mnote="${esc(r.id)}" style="max-width:380px">
-          <button class="btn small" type="button" data-deal="approve" data-id="${esc(r.id)}">Approve and request PMB share</button>
+          <button class="btn small" type="button" data-deal="approve" data-id="${esc(r.id)}">Approve and request payment</button>
           <button class="btn warn small" type="button" data-deal="decline-match" data-id="${esc(r.id)}">Decline</button></div>
       </div>`;
     }
     if (r.status === 'awaiting_payment') {
       return `<div class="deal-box">
-        <p class="meta"><strong>Approved. Waiting for PMB share of ${inr(r.pmbShare)}</strong> from the ${esc(r.sharePayer)} (agreed amount ${inr(r.budget)}).
+        <p class="meta">${r.splitModel === 'pmb_margin' && r.ownerPayout ? `<strong>Approved. Waiting for the seeker’s payment of ${inr(r.payAmount || r.budget)}.</strong> Pay the owner ${inr(r.ownerPayout)} (their price ${inr(r.ownerPrice)} less 25%); PMB keeps ${inr(r.pmbShare)}.` : `<strong>Approved. Waiting for PMB share of ${inr(r.pmbShare)}</strong> from the ${esc(r.sharePayer)} (agreed amount ${inr(r.budget)}).`}
           ${r.payment?.linkUrl ? `Razorpay link: <a href="${esc(r.payment.linkUrl)}" target="_blank" rel="noopener">${esc(r.payment.linkUrl)}</a>. Checked automatically when you press the button.` : 'No Razorpay link: collect it directly and enter the reference.'}</p>
         <div class="accept-row">
           <input placeholder="Payment reference (UTR / payment ID)" data-mref="${esc(r.id)}" style="max-width:300px">
-          <button class="btn small" type="button" data-deal="share-received" data-id="${esc(r.id)}">Share received: confirm match</button>
+          <button class="btn small" type="button" data-deal="share-received" data-id="${esc(r.id)}">Payment received: confirm match</button>
           <input placeholder="Note (needed to decline)" data-mnote="${esc(r.id)}" style="max-width:220px">
           <button class="btn warn small" type="button" data-deal="decline-match" data-id="${esc(r.id)}">Decline</button></div>
       </div>`;
     }
     if (r.status === 'matched') {
-      return `<p class="meta"><strong>Matched.</strong> PMB share ${inr(r.pmbShare)} received${r.payment?.reference ? ` (ref ${esc(r.payment.reference)})` : ''}. Neither side has the other’s details: coordinate between them.</p>`;
+      return `<p class="meta"><strong>Matched.</strong> ${r.splitModel === 'pmb_margin' && r.ownerPayout ? `Seeker paid ${inr(r.payAmount || r.budget)}${r.payment?.reference ? ` (ref ${esc(r.payment.reference)})` : ''}. Pay the owner ${inr(r.ownerPayout)}; PMB keeps ${inr(r.pmbShare)}.` : `PMB share ${inr(r.pmbShare)} received${r.payment?.reference ? ` (ref ${esc(r.payment.reference)})` : ''}.`} Neither side has the other’s details: coordinate between them.</p>`;
     }
     if (r.status === 'pending_review') {  // requests from before listings went straight to sellers
       return `<div class="accept-row">
@@ -328,6 +329,7 @@
         ${dealActions(r)}
       </div>`).join('')}</div>` : '<div class="list"><div class="empty"><strong>No requests yet</strong>Buyer requests appear here. When a seller accepts one, it waits here for your approval.</div></div>';
 
+    reqs.filter(r => r.status === 'pending_approval').forEach(r => previewDeal(r.id));
     const listEl = document.getElementById('marketListings');
     const LST = { pending_review: 'Waiting for review', live: 'Live', paused: 'Paused by seller', rejected: 'Taken down' };
     const lorder = l => ({ pending_review: 0, live: 1, paused: 2, rejected: 3 }[l.status] ?? 4);
@@ -354,14 +356,23 @@
   document.getElementById('view-market').addEventListener('input', async e => {
     const id = e.target.dataset.dealAmount || e.target.dataset.dealModel;
     if (!id) return;
-    const amount = Number(document.querySelector(`[data-deal-amount="${id}"]`).value);
-    const out = document.querySelector(`[data-deal-preview="${id}"]`);
-    if (!(amount > 0)) { out.textContent = 'Enter the amount to see PMB’s share.'; return; }
-    try {
-      const s = await api('/payments/split-preview', { method: 'POST', body: { amount, model: document.querySelector(`[data-deal-model="${id}"]`).value } });
-      out.textContent = `PMB share: ${inr(s.lines.find(x => x.party === 'platform')?.amountInr || 0)}`;
-    } catch (ex) { out.textContent = ex.message; }
+    previewDeal(id);
   });
+  async function previewDeal(id) {
+    const amount = Number(document.querySelector(`[data-deal-amount="${id}"]`)?.value);
+    const out = document.querySelector(`[data-deal-preview="${id}"]`);
+    if (!out) return;
+    const model = document.querySelector(`[data-deal-model="${id}"]`).value;
+    const pb = document.querySelector(`[data-deal-payerbox="${id}"]`); if (pb) pb.hidden = model === 'pmb_margin';
+    if (!(amount > 0)) { out.textContent = 'Enter the amount to see the split.'; return; }
+    try {
+      const s = await api('/payments/split-preview', { method: 'POST', body: { amount, model } });
+      const pmb = s.lines.find(x => x.party === 'platform')?.amountInr || 0;
+      out.textContent = model === 'pmb_margin'
+        ? `Seeker pays ${inr(s.totalInr)} · owner receives ${inr(s.lines.find(x => x.party === 'business')?.amountInr || 0)} · PMB keeps ${inr(pmb)}`
+        : `PMB share: ${inr(pmb)}`;
+    } catch (ex) { out.textContent = ex.message; }
+  }
   document.getElementById('view-market').addEventListener('click', async e => {
     const d = e.target.closest('[data-deal]');
     if (d) {
@@ -374,7 +385,7 @@
       d.disabled = true;
       try {
         const r = await api(`/admin/market/requests/${encodeURIComponent(id)}/${action}`, { method: 'POST', body });
-        toast(action === 'approve' ? (r.status === 'matched' ? 'Approved and matched' : `Approved. PMB share of ${inr(r.pmbShare)} requested${r.payUrl ? ' with a Razorpay link' : ''}`)
+        toast(action === 'approve' ? (r.status === 'matched' ? 'Approved and matched' : `Approved. Payment requested${r.payUrl ? ' with a Razorpay link' : ''}`)
           : action === 'share-received' ? 'Share received. It’s a match: both sides have been emailed.' : 'Match declined');
         loadMarket();
       } catch (ex) { toast(ex.message, true); d.disabled = false; }

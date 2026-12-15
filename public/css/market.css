@@ -79,3 +79,4 @@
 .mk-ph-add { display: grid; place-items: center; min-height: 130px; border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; font-weight: 700; color: var(--teal); margin: 0; }
 .mk-ph-add:hover { border-color: var(--teal); }
 .mk-am-pick .pick-chip[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+.mk-get { display: block; font: 600 .78rem var(--body); color: var(--ok); }

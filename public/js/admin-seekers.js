@@ -38,7 +38,7 @@
         <form id="slForm" class="sl-form" novalidate>
           <div class="row"><div class="field"><label>Name or short title</label><input name="title" maxlength="120" required placeholder="e.g. Bright hall with mirrors, Jayanagar 4th Block"></div>
             <div class="field"><label>Area</label><input name="area" maxlength="120" placeholder="Jayanagar"></div></div>
-          <div class="row"><div class="field"><label>Price</label><input name="price" maxlength="120" placeholder="₹600 an hour"></div>
+          <div class="row"><div class="field"><label>Price the seeker sees <span class="hint">(owner’s price + 25%)</span></label><input name="price" maxlength="120" placeholder="₹750 an hour"></div>
             <div class="field"><label>Size / capacity</label><input name="size" maxlength="120" placeholder="1,200 sq ft · 40 people"></div></div>
           <div class="field"><label>Notes <span class="hint">(what’s included, timings, house rules – no owner phone or address)</span></label><textarea name="notes" rows="3" maxlength="1500"></textarea></div>
           <div class="field"><label>Pictures <span class="hint">(up to 12, JPG/PNG/WebP)</span></label><input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>

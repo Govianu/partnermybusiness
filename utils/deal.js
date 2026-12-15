@@ -14,6 +14,7 @@ const { razorpayConfigured, createPaymentLink, getPaymentLink } = require('./raz
 const { sendMail } = require('./mailer');
 const emails = require('./emails');
 const { fail } = require('./http');
+const pricing = require('./pricing');
 
 const now = () => new Date().toISOString();
 const step = (b, status, note, by) => { b.status = status; b.timeline = [...(b.timeline || []), { status, at: now(), note, ...(by ? { by } : {}) }]; };
@@ -60,26 +61,35 @@ async function sellerDeclined({ booking, seller }) {
 // 2. PMB team approves the match, sets the final amount, and requests PMB's share
 async function approve({ booking, admin, amount, splitModel, partnerShare, sharePayer, note }) {
   if (booking.status !== 'pending_approval') throw fail('Only matches waiting for approval can be approved');
-  const total = Number(amount ?? booking.amount);
-  if (!(total > 0)) throw fail('Enter the agreed amount for this booking');
-  const model = MODELS[splitModel] ? splitModel : booking.splitModel || 'four_way';
+  const model = MODELS[splitModel] ? splitModel : booking.splitModel || 'pmb_margin';
+  // PMB margin: the amount entered is the owner's price for this booking (their terms)
+  const total = Number(amount ?? (model === 'pmb_margin' ? pricing.baseFromSeeker(booking.amount) : booking.amount));
+  if (!(total > 0)) throw fail(model === 'pmb_margin' ? 'Enter the owner’s price for this booking' : 'Enter the agreed amount for this booking');
   const pShare = partnerShare === undefined || partnerShare === '' ? booking.partnerShare ?? 50 : Math.min(100, Math.max(0, Number(partnerShare)));
   const { share } = pmbShareOf(total, model, pShare);
-  Object.assign(booking, { amount: total, splitModel: model, partnerShare: pShare, pmbShare: share, sharePayer: sharePayer === 'buyer' ? 'buyer' : 'seller',
-    approvedBy: admin._id, approvedAt: now(), buyerNote: note || booking.buyerNote || '' });
+  if (model === 'pmb_margin') {
+    // the seeker pays PMB the full amount (owner's price + 25%); PMB pays the owner 75% of their price
+    const m = pricing.margin(total);
+    Object.assign(booking, { amount: m.seekerTotal, ownerPrice: m.base, ownerPayout: m.ownerPayout, splitModel: model, pmbShare: m.pmbTotal, payAmount: m.seekerTotal,
+      sharePayer: 'buyer', approvedBy: admin._id, approvedAt: now(), buyerNote: note || booking.buyerNote || '' });
+  } else {
+    Object.assign(booking, { amount: total, splitModel: model, partnerShare: pShare, pmbShare: share, payAmount: share, sharePayer: sharePayer === 'buyer' ? 'buyer' : 'seller',
+      approvedBy: admin._id, approvedAt: now(), buyerNote: note || booking.buyerNote || '' });
+  }
+  const pay = booking.payAmount;
   const { listing, seller } = await parties(booking);
 
   let payLink = null;
-  if (razorpayConfigured() && share > 0) {
+  if (razorpayConfigured() && pay > 0) {
     const payer = booking.sharePayer === 'buyer'
       ? { name: booking.requesterName, email: booking.requesterEmail, phone: booking.requesterPhone }
       : { name: seller?.name, email: seller?.email, phone: seller?.phone };
-    const link = await createPaymentLink({ amountInr: share, reference: `${emails.dealRef(booking)}-${Date.now().toString(36)}`,
-      description: `Partnermybusiness share: ${listing?.title || booking.eventType}`, customer: payer, notes: { booking: String(booking._id) } });
+    const link = await createPaymentLink({ amountInr: pay, reference: `${emails.dealRef(booking)}-${Date.now().toString(36)}`,
+      description: `${model === 'pmb_margin' ? 'Booking' : 'Partnermybusiness share'}: ${listing?.title || booking.eventType}`, customer: payer, notes: { booking: String(booking._id) } });
     payLink = link.short_url;
     booking.payment = { status: 'created', linkId: link.id, linkUrl: link.short_url };
   }
-  step(booking, share > 0 ? 'awaiting_payment' : 'matched', share > 0 ? `Approved by PMB; share of ₹${share} requested from the ${booking.sharePayer}` : 'Approved by PMB (no share due)', admin._id);
+  step(booking, pay > 0 ? 'awaiting_payment' : 'matched', pay > 0 ? (model === 'pmb_margin' ? `Approved by PMB; booking amount ₹${pay} requested from the buyer (owner receives ₹${booking.ownerPayout}, PMB keeps ₹${booking.pmbShare})` : `Approved by PMB; share of ₹${share} requested from the ${booking.sharePayer}`) : 'Approved by PMB (no share due)', admin._id);
   await booking.save();
   if (booking.status === 'matched') return confirmMatch({ booking, listing, seller });
   await sendAll([emails.shareRequest({ booking, listing, seller, payLink }), ...emails.dealUpdate({ booking, listing, seller, stage: 'awaiting_payment', note })]);
@@ -109,7 +119,7 @@ async function shareReceived({ booking, admin, reference }) {
   if (!ref) throw fail('Enter the payment reference (UTR, Razorpay payment ID or receipt number)');
   booking.payment = { ...(booking.payment || {}), status: 'paid', reference: ref, paidAt: now(), recordedBy: admin._id };
   const { listing, seller } = await parties(booking);
-  step(booking, 'matched', `PMB share received (${ref}): matched`, admin._id);
+  step(booking, 'matched', `${booking.splitModel === 'pmb_margin' ? 'Booking amount' : 'PMB share'} received (${ref}): matched`, admin._id);
   await booking.save();
   return confirmMatch({ booking, listing, seller });
 }

@@ -255,9 +255,16 @@ module.exports.ctaRequest = ctaRequest;
 // ---------- Marketplace: PMB is the third party between buyer and seller ----------
 const PRICE_UNIT = { hour: 'per hour', slot: 'per slot', day: 'per day', session: 'per session', event: 'per event', project: 'per project', month: 'per month' };
 const priceText = l => (l && Number(l.price) > 0 ? `${inr(l.price)} ${PRICE_UNIT[l.priceUnit] || ''}`.trim() : 'Price on request');
-const requestRows = (b, l) => [
+// seeker-side prices: the owner's price + 25% (utils/pricing.js); the owner only ever sees their own price
+const pricing = require('./pricing');
+const seekerPriceText = l => (l && Number(l.price) > 0 ? priceText({ ...l, price: pricing.seekerPrice(l.price) }) : 'Price on request');
+const teamPriceText = l => (l && Number(l.price) > 0 ? `${priceText(l)} (seekers see ${inr(pricing.seekerPrice(l.price))})` : 'Price on request');
+const isMargin = b => (b?.splitModel || 'pmb_margin') === 'pmb_margin';
+// a booking budget is in the seeker's terms; the owner sees it in theirs
+const ownerBudget = b => (b.amount ? (isMargin(b) ? pricing.baseFromSeeker(b.amount) : b.amount) : 0);
+const requestRows = (b, l, { forOwner = false } = {}) => [
   ['Request', l?.title || b.eventType], ['What for', b.eventType], ['Date', b.eventDate ? fmtDate(b.eventDate) : ''],
-  ['People', b.guests], ['Budget', b.amount ? inr(b.amount) : ''], ['Message', b.message]
+  ['People', b.guests], [forOwner ? 'Budget (your terms)' : 'Budget', (forOwner ? ownerBudget(b) : b.amount) ? inr(forOwner ? ownerBudget(b) : b.amount) : ''], ['Message', b.message]
 ];
 
 // To the buyer, straight after they send a request
@@ -274,7 +281,7 @@ function marketRequestTeam({ booking, listing, seller }) {
   const body = p('A buyer sent a request on the marketplace. It has gone to the seller; you’ll get another email to approve it if they accept.') + table([
     ...requestRows(booking, listing),
     ['Buyer', `${booking.requesterName}${booking.buyerType ? ` (${booking.buyerType})` : ''}`], ['Buyer email', booking.requesterEmail], ['Buyer phone', booking.requesterPhone],
-    ['Seller', seller ? `${seller.business?.businessName || seller.name} (${seller.handle || seller.email})` : ''], ['Listed price', priceText(listing)]
+    ['Seller', seller ? `${seller.business?.businessName || seller.name} (${seller.handle || seller.email})` : ''], ['Listed price', teamPriceText(listing)]
   ]) + button(teamLink('market'), 'Open the PMB team dashboard');
   return { to: TEAM_INBOX(), replyTo: booking.requesterEmail || undefined, subject: `New request: ${listing?.title || booking.eventType}`, html: layout('New marketplace request', body), text: `New request for ${listing?.title || booking.eventType}.` };
 }
@@ -296,7 +303,7 @@ function marketDecision({ booking, listing, outcome, note }) {
 // To the seller, when PMB forwards a request (no buyer contact details: PMB connects both sides)
 function marketRequestForSeller({ seller, booking, listing }) {
   const body = p(`You have a new request for <strong>${esc(listing?.title || booking.eventType)}</strong>.`)
-    + table([...requestRows(booking, listing), ['From', firstName(booking.requesterName) + (booking.buyerType ? `, ${booking.buyerType}` : '')]])
+    + table([...requestRows(booking, listing, { forOwner: true }), ['From', firstName(booking.requesterName) + (booking.buyerType ? `, ${booking.buyerType}` : '')]])
     + p('Accept or decline it in your dashboard. Once you accept, our team approves the match and connects you with the buyer.')
     + button(dashLink(seller, sellerPage(seller, seller.role === 'associate' ? 'offers' : 'bookings')), 'Review and accept');
   return { to: seller.email, subject: `New request: ${listing?.title || booking.eventType}`, html: layout('New booking request', body), text: `New request for ${listing?.title || booking.eventType}.` };
@@ -305,7 +312,7 @@ function marketRequestForSeller({ seller, booking, listing }) {
 // To the team when a seller publishes or changes a listing (it is live straight away), and to the seller if it's taken down
 function listingSubmitted({ listing, seller, changed = false }) {
   const body = p(`${esc(seller.business?.businessName || seller.name)} ${changed ? 'changed' : 'published'} an opportunity. It is live for buyers now; take it down from the PMB team dashboard if anything is wrong.`) + table([
-    ['Listing', listing.title], ['Type', listing.kind === 'space' ? 'Space or free slot' : 'Professional service'], ['Price', priceText(listing)],
+    ['Listing', listing.title], ['Type', listing.kind === 'space' ? 'Space or free slot' : 'Professional service'], ['Price', teamPriceText(listing)],
     ['Available', listing.availability], ['Area', listing.area], ['Details', listing.description],
     ['Seller', `${seller.name}${seller.email ? ` (${seller.email})` : ''}${seller.phone ? `, ${seller.phone}` : ''}`]
   ]) + button(teamLink('market'), 'Open the PMB team dashboard');
@@ -327,7 +334,7 @@ function marketConcierge({ who, need }) {
   return { to: TEAM_INBOX(), replyTo: who.email || undefined, subject: `Find it for me: ${need.what}`, html: layout('Find it for me', body), text: `${who.name} is looking for ${need.what}.` };
 }
 
-Object.assign(module.exports, { priceText, marketRequestReceived, marketRequestTeam, marketDecision, marketRequestForSeller, listingSubmitted, listingReviewed, marketConcierge });
+Object.assign(module.exports, { priceText, seekerPriceText, teamPriceText, marketRequestReceived, marketRequestTeam, marketDecision, marketRequestForSeller, listingSubmitted, listingReviewed, marketConcierge });
 
 // ---------- Deal flow: match -> PMB approval -> PMB share received -> matched ----------
 const sellerName = s => s?.business?.businessName || s?.name || 'The seller';
@@ -335,12 +342,14 @@ const dealRef = b => `PMB-${String(b._id).slice(0, 8).toUpperCase()}`;
 const dealRows = (b, l, seller) => [
   ...requestRows(b, l),
   ['Buyer', `${b.requesterName}${b.buyerType ? ` (${b.buyerType})` : ''}`], ['Buyer email', b.requesterEmail], ['Buyer phone', b.requesterPhone],
-  ['Seller', seller ? `${sellerName(seller)} (${seller.email || seller.handle || ''})` : ''], ['Seller phone', seller?.phone], ['Listed price', priceText(l)]
+  ['Seller', seller ? `${sellerName(seller)} (${seller.email || seller.handle || ''})` : ''], ['Seller phone', seller?.phone], ['Listed price', teamPriceText(l)]
 ];
+const moneyRows = b => isMargin(b) && b.ownerPrice ? [['Owner’s price', inr(b.ownerPrice)], ['Seeker pays', inr(b.amount)], ['Owner receives', inr(b.ownerPayout)], ['PMB keeps', inr(b.pmbShare)]]
+  : [['Agreed amount', b.amount ? inr(b.amount) : ''], ['PMB share', inr(b.pmbShare)]];
 
 // To the team: the seller accepted, so buyer and seller match. Needs PMB approval.
 function dealForApproval({ booking, listing, seller }) {
-  const body = p('<strong>A buyer and a seller have matched.</strong> The seller accepted the request under the partner terms. Approve it, set the final amount and request PMB’s share.')
+  const body = p('<strong>A buyer and a seller have matched.</strong> The seller accepted the request under the partner terms. Approve it with the owner’s price for this booking: the seeker pays that + 25%, the owner receives 75%.')
     + table(dealRows(booking, listing, seller)) + button(teamLink('market'), 'Approve in the PMB team dashboard');
   return { to: TEAM_INBOX(), replyTo: booking.requesterEmail || undefined, subject: `Approve match: ${listing?.title || booking.eventType}`, html: layout('Match waiting for approval', body), text: `Match waiting for approval: ${listing?.title || booking.eventType}.` };
 }
@@ -383,6 +392,16 @@ function dealUpdate({ booking, listing, seller, stage, note, only }) {
 
 // To whoever pays PMB's share
 function shareRequest({ booking, listing, seller, payLink }) {
+  if (isMargin(booking) && booking.ownerPrice) {
+    // the seeker pays the booking amount to PMB (PMB pays the owner)
+    if (!booking.requesterEmail) return null;
+    const pay = booking.payAmount || booking.amount;
+    const body = p(`Hi ${esc(firstName(booking.requesterName))}, your booking for <strong>${esc(listing?.title || booking.eventType)}</strong> has been approved.`)
+      + table([['Booking amount', inr(pay)], ['Reference', dealRef(booking)]])
+      + (payLink ? p('Pay securely using the Razorpay link below. Your booking is confirmed as soon as it is received.') + button(payLink, `Pay ${inr(pay)}`)
+        : p('Your PMB manager will share the payment details. Your booking is confirmed as soon as it is received.'));
+    return { to: booking.requesterEmail, replyTo: TEAM_INBOX(), subject: `Pay to confirm your booking: ${listing?.title || booking.eventType}`, html: layout('Booking approved: one step left', body), text: `Pay ${inr(pay)} to confirm your booking.${payLink ? ` ${payLink}` : ''}` };
+  }
   const toBuyer = booking.sharePayer === 'buyer';
   const to = toBuyer ? booking.requesterEmail : seller?.email;
   if (!to) return null;
@@ -398,15 +417,17 @@ function shareRequest({ booking, listing, seller, payLink }) {
 // details; the PMB team coordinates everything between them.
 function matchConfirmed({ booking, listing, seller }) {
   const what = listing?.title || booking.eventType;
-  const deal = [['Booking', what], ['What for', booking.eventType], ['Date', booking.eventDate ? fmtDate(booking.eventDate) : ''], ['People', booking.guests], ['Agreed amount', booking.amount ? inr(booking.amount) : '']];
+  const base = [['Booking', what], ['What for', booking.eventType], ['Date', booking.eventDate ? fmtDate(booking.eventDate) : ''], ['People', booking.guests]];
+  const deal = [...base, ['Amount', booking.amount ? inr(booking.amount) : '']];
+  const ownerDeal = isMargin(booking) && booking.ownerPrice ? [...base, ['Your price', inr(booking.ownerPrice)], ['PMB fee (25%)', inr(booking.ownerPrice - booking.ownerPayout)], ['You receive', inr(booking.ownerPayout)]] : deal;
   const coordinate = p('Your PMB manager will coordinate everything with you: timings, set-up and anything you need. Partnermybusiness is your only point of contact, so you don’t need to contact anyone else. Just reply to this email or call ' + PHONE + '.');
   return [
     booking.requesterEmail && { to: booking.requesterEmail, subject: `It’s a match: ${what}`,
       html: layout('It’s a match', p(`Hi ${esc(firstName(booking.requesterName))}, your booking is confirmed.`) + table(deal) + coordinate), text: `It's a match: ${what}. Your PMB manager will coordinate everything.` },
     seller?.email && { to: seller.email, subject: `It’s a match: ${what}`,
-      html: layout('It’s a match', p(`Hi ${esc(firstName(seller.name))}, the booking is confirmed.`) + table([...deal, ['Booked by', `${firstName(booking.requesterName)}${booking.buyerType ? `, ${booking.buyerType.toLowerCase()}` : ''}`]]) + coordinate), text: `It's a match: ${what}. Your PMB manager will coordinate everything.` },
+      html: layout('It’s a match', p(`Hi ${esc(firstName(seller.name))}, the booking is confirmed.`) + table([...ownerDeal, ['Booked by', `${firstName(booking.requesterName)}${booking.buyerType ? `, ${booking.buyerType.toLowerCase()}` : ''}`]]) + coordinate), text: `It's a match: ${what}. Your PMB manager will coordinate everything.` },
     { to: TEAM_INBOX(), subject: `Matched: ${what}`, html: layout('Matched', p('PMB’s share was received and the match is confirmed. Neither side has the other’s details: coordinate between them.')
-      + table([...dealRows(booking, listing, seller), ['Agreed amount', booking.amount ? inr(booking.amount) : ''], ['PMB share', inr(booking.pmbShare)], ['Payment reference', booking.payment?.reference]])), text: `Matched: ${what}.` }
+      + table([...dealRows(booking, listing, seller), ...moneyRows(booking), ['Payment reference', booking.payment?.reference]])), text: `Matched: ${what}.` }
   ].filter(Boolean);
 }
 

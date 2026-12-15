@@ -25,11 +25,22 @@ router.get('/dashboard', async (req, res) => {
   ]);
   // PMB is the third party: sellers never see the buyer's contact details, even once it's a match
   const visible = bookings.filter(b => b.status !== 'pending_review' && b.status !== 'cancelled');
+  const pricing = require('../utils/pricing');
   const withSplit = visible.map(b => {
-    const row = { ...b.toJSON(), split: computeSplit(b.amount, b.splitModel, b.partnerShare) };
+    const margin = (b.splitModel || 'pmb_margin') === 'pmb_margin';
+    const row = { ...b.toJSON() };
+    if (margin) {
+      // the owner sees their own price only: PMB's fee is 25% of it
+      const base = b.ownerPrice || pricing.baseFromSeeker(b.amount);
+      const get = pricing.ownerReceives(base);
+      row.amount = base;
+      row.split = { model: 'pmb_margin', modelLabel: 'a PMB fee of 25% of your price', totalInr: base,
+        lines: [{ party: 'business', label: 'You receive', pct: 75, amountInr: get }, { party: 'platform', label: 'Partnermybusiness fee', pct: 25, amountInr: base - get }] };
+      delete row.ownerPayout; delete row.pmbShare; delete row.payAmount; delete row.ownerPrice;
+    } else row.split = computeSplit(b.amount, b.splitModel, b.partnerShare);
     delete row.requesterEmail; delete row.requesterPhone; delete row.meetLink;
     delete row.timeline; delete row.termsAcceptedAt; delete row.payment; delete row.approvedBy;
-    row.share = b.status === 'awaiting_payment' && b.sharePayer !== 'buyer' ? { amount: b.pmbShare, payUrl: b.payment?.linkUrl || null } : null;
+    row.share = !margin && b.status === 'awaiting_payment' && b.sharePayer !== 'buyer' ? { amount: b.pmbShare, payUrl: b.payment?.linkUrl || null } : null;
     row.requesterName = `${String(b.requesterName || '').split(/\s+/)[0]}${b.buyerType ? `, ${String(b.buyerType).toLowerCase()}` : ''}`;
     return row;
   });
@@ -96,8 +107,7 @@ router.post('/bookings/:id/accept', async (req, res) => {
   if (!booking) throw fail('Booking not found', 404);
   if (booking.status !== 'requested') throw fail(`This booking is already ${String(booking.status).replace(/_/g, ' ')}`);
   await deal.sellerAccepted({ booking, seller: req.user });
-  const split = computeSplit(booking.amount, booking.splitModel, booking.partnerShare);
-  res.json({ booking: { ...booking.toJSON(), split } });
+  res.json({ booking: { _id: booking._id, status: booking.status } });
 });
 
 router.post('/bookings/:id/decline', async (req, res) => {

@@ -28,7 +28,7 @@
         <p class="mk-seller">${esc(l.seller)}${facts.length ? ` · ${facts.map(esc).join(' · ')}` : ''}</p>
         ${l.availability ? `<p class="mk-hours">${esc(l.availability)}</p>` : ''}
         ${am.length ? `<ul class="mk-am">${am.slice(0, 4).map(a => `<li>${esc(a)}</li>`).join('')}${am.length > 4 ? `<li>+${am.length - 4}</li>` : ''}</ul>` : ''}
-        <div class="mk-foot"><strong>${esc(l.priceText)}</strong>
+        <div class="mk-foot"><strong>${esc(l.priceText)}${l.youReceive && !canRequest ? `<span class="mk-get">You receive ${inr(l.youReceive)}</span>` : ''}</strong>
           ${canRequest ? `<button class="btn small" type="button" data-request="${esc(l.id)}">Book</button>` : ''}</div>
       </div>
     </article>`;
@@ -225,7 +225,7 @@
   // ---------- Buyer: my requests ----------
   const STEPS = ['Sent to seller', 'Seller accepted', 'Approved by PMB', 'Matched'];
   const stepOf = s => ({ pending_review: 1, requested: 1, pending_approval: 2, awaiting_payment: 3, matched: 4, accepted: 4, completed: 4, declined: 2, cancelled: 0 }[s] ?? 1);
-  const shareHtml = s => s ? `<div class="contact-box"><strong>One step left:</strong> pay the Partnermybusiness share of ${inr(s.amount)} to confirm the match.${s.payUrl ? ` <a class="btn small" href="${esc(s.payUrl)}" target="_blank" rel="noopener">Pay ${inr(s.amount)}</a>` : ' Your PMB manager will send the payment details.'}</div>` : '';
+  const shareHtml = s => s ? `<div class="contact-box"><strong>One step left:</strong> ${s.booking ? `pay the booking amount of ${inr(s.amount)} to confirm.` : `pay the Partnermybusiness share of ${inr(s.amount)} to confirm the match.`}${s.payUrl ? ` <a class="btn small" href="${esc(s.payUrl)}" target="_blank" rel="noopener">Pay ${inr(s.amount)}</a>` : ' Your PMB manager will send the payment details.'}</div>` : '';
   async function renderMyRequests(el) {
     el.innerHTML = '<p class="meta">Loading…</p>';
     let rows;
@@ -301,7 +301,7 @@
       <div class="field"><label for="lsTitle">Title</label><input id="lsTitle" maxlength="100" value="${esc(l.title || '')}" placeholder="${isSpace ? 'Banquet hall, weekday mornings' : 'Private chef for house parties'}"></div>
       <div class="field"><label for="lsDesc">Description</label><textarea id="lsDesc" maxlength="1500" placeholder="${isSpace ? 'Size, facilities, what’s included' : 'What you do, what’s included, your experience'}">${esc(l.description || '')}</textarea></div>
       <div class="row">
-        <div class="field"><label for="lsPrice">Price in ₹ <span class="hint">(0 = on request)</span></label><input id="lsPrice" type="number" min="0" value="${l.price ?? ''}"></div>
+        <div class="field"><label for="lsPrice">Your price in ₹ <span class="hint">(0 = on request)</span></label><input id="lsPrice" type="number" min="0" value="${l.price ?? ''}"><span class="hint" id="lsGet"></span></div>
         <div class="field"><label for="lsUnit">Charged</label><select id="lsUnit">${UNITS.map(([v, t]) => `<option value="${v}" ${l.priceUnit === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       </div>
       <div class="row">
@@ -315,6 +315,8 @@
       <div class="gdialog-actions"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn" data-save>${listing ? 'Save and publish' : isSpace ? 'Next: add photos' : 'Publish'}</button></div>
     </form>`;
     const v = id => d.querySelector('#' + id)?.value.trim();
+    const get = () => { const n = Number(v('lsPrice')); d.querySelector('#lsGet').textContent = n > 0 ? `PMB's fee is 25% of your price: you receive ${inr(Math.round(n * 0.75))}.` : 'PMB’s fee is 25% of your price.'; };
+    get(); d.querySelector('#lsPrice').addEventListener('input', get);
     d.onclick = async e => {
       const f = e.target.closest('[data-fill]');
       if (f) { d.querySelector('#lsTitle').value = f.dataset.fill; d.querySelector('#lsTitle').focus(); return; }
@@ -383,7 +385,7 @@
     try { rows = (await api('/market/my/incoming')).requests; } catch (e) { el.innerHTML = `<p class="error-box">${esc(e.message)}</p>`; return; }
     el.innerHTML = rows.length ? `<div class="list">${rows.map(r => `<div class="item">
         <div class="item-top"><span class="item-title">${esc(r.what)}</span><span class="pill ${['accepted', 'matched'].includes(r.status) ? 'accepted' : ['declined', 'cancelled'].includes(r.status) ? 'declined' : 'requested'}">${esc(r.statusLabel)}</span></div>
-        <div class="meta">${esc(r.listingTitle)}. From ${esc(r.from)}${r.date ? `, ${fmtDate(r.date)}` : ''}${r.people ? `, ${r.people} people` : ''}${r.budget ? `, budget ${inr(r.budget)}` : ''}</div>
+        <div class="meta">${esc(r.listingTitle)}. From ${esc(r.from)}${r.date ? `, ${fmtDate(r.date)}` : ''}${r.people ? `, ${r.people} people` : ''}${r.budget ? `, ${r.youReceive ? 'your price' : 'budget'} ${inr(r.budget)}` : ''}${r.youReceive ? `, you receive ${inr(r.youReceive)}` : ''}</div>
         ${r.message ? `<p class="item-body">${esc(r.message)}</p>` : ''}
         ${r.status === 'requested' ? `<label class="check" style="margin-top:.6rem"><input type="checkbox" data-agree-req="${esc(r.id)}"> I agree to do this under the PMB partner terms.</label>
           <div class="accept-row"><button class="btn" type="button" data-accept-req="${esc(r.id)}">Accept</button><button class="btn warn small" type="button" data-decline-req="${esc(r.id)}">Decline</button></div>` : ''}
