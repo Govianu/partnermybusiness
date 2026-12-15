@@ -7,8 +7,8 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="theme-color" content="#142C7A">
-  <meta name="description" content="Halls, studios, clubhouses, classrooms, rooftops and training rooms from partner businesses across Bengaluru, by the hour, the day or for regular batches. Tell us what you need and see the spaces we pick for you.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Halls, studios, rooftops, classrooms and training rooms from partner businesses across Bengaluru. See the photos, the hours and the price, and book through Partnermybusiness.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
@@ -17,72 +17,65 @@
   <link rel="stylesheet" href="/css/market.css">
   <link rel="stylesheet" href="/css/plots.css">
   <style>
-    body { background: var(--paper); }
-    .fh { position: sticky; top: 0; z-index: 30; background: rgba(20, 44, 122, .97); backdrop-filter: blur(8px); color: #fff; padding: .85rem clamp(1rem, 4vw, 2.5rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .fh .brandmark { color: #fff; }
+    body { background: var(--surface); }
+    .fh { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+      padding: .8rem clamp(1rem, 4vw, 2.5rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .fh .brandmark { color: var(--ink); }
     .fh nav { display: flex; gap: .4rem 1.2rem; align-items: center; flex-wrap: wrap; }
-    .fh nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem; }
-    .fh nav a:hover { text-decoration: underline; }
-    .fh .btn { background: #F7B32B; color: #2A1A00; text-decoration: none; }
-    .fh .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+    .fh nav a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 600; font-size: .95rem; }
+    .fh nav a:not(.btn):hover { color: var(--teal); }
 
-    .fhero { position: relative; overflow: hidden; color: #fff; padding: clamp(2.2rem, 6vw, 4.2rem) clamp(1rem, 4vw, 2.5rem) clamp(2.4rem, 5vw, 3.6rem);
-      background: radial-gradient(90% 120% at 100% 0%, #3B5BDB 0%, rgba(59,91,219,0) 60%), radial-gradient(70% 90% at 0% 100%, #0B1230 0%, rgba(11,18,48,0) 70%), #142C7A; }
-    .fhero-in { max-width: 1180px; margin: 0 auto; }
-    .fkicker { display: inline-flex; gap: .4rem; align-items: center; font-weight: 700; font-size: .85rem; letter-spacing: .02em; padding: .3rem .75rem; border-radius: 999px; background: rgba(247,179,43,.16); color: #F7C65A; }
-    .fhero h1 { color: #fff; font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.05; max-width: 18ch; margin: .8rem 0 .7rem; }
-    .fhero p.lead { color: rgba(255,255,255,.86); max-width: 58ch; margin: 0; font-size: 1.08rem; }
+    .fhero { padding: clamp(2rem, 5vw, 3.6rem) 0 clamp(1.6rem, 3vw, 2.2rem); }
+    .fhero-in { padding-inline: clamp(1rem, 4vw, 2.5rem); }
+    .fhero-in, .fwrap { max-width: 1240px; margin: 0 auto; }
+    .fhero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.04; letter-spacing: -.02em; max-width: 20ch; margin: 0 0 .7rem; }
+    .fhero h1 em { font-style: normal; color: var(--teal); }
+    .fhero p.lead { color: var(--muted); max-width: 56ch; margin: 0; font-size: 1.08rem; }
 
-    .fsearch { margin-top: 1.8rem; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, .7fr) auto; gap: .5rem; padding: .55rem; background: #fff; border-radius: 18px; box-shadow: 0 24px 50px -24px rgba(0,0,0,.5); max-width: 980px; }
-    .fsearch label { margin: 0; display: grid; gap: .1rem; padding: .35rem .8rem; border-radius: 12px; color: #47537C; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-    .fsearch label + label { border-left: 1px solid #E3E8F4; border-radius: 0; }
-    .fsearch input { border: 0; padding: .2rem 0; font: 500 1rem var(--body); color: #0F1B3D; background: transparent; box-shadow: none; outline: none; min-width: 0; text-transform: none; letter-spacing: 0; }
-    .fsearch input::placeholder { color: #8A94B3; }
-    .fsearch .btn { align-self: stretch; padding-inline: 1.6rem; border-radius: 13px; font-size: 1rem; background: #F7B32B; color: #2A1A00; border-color: #F7B32B; }
-    @media (max-width: 760px) { .fsearch { grid-template-columns: 1fr 1fr; } .fsearch label:first-child { grid-column: 1 / -1; } .fsearch label + label { border-left: 0; } .fsearch .btn { grid-column: 1 / -1; padding: .8rem; } }
-    .fchips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.1rem; }
-    .fchips button { font: 600 .9rem var(--body); color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: .42rem .9rem; cursor: pointer; }
-    .fchips button:hover, .fchips button[aria-pressed="true"] { background: #fff; color: #142C7A; }
-    .ftrust { display: flex; gap: .6rem 1.6rem; flex-wrap: wrap; margin-top: 1.6rem; color: rgba(255,255,255,.8); font-size: .92rem; }
-    .ftrust span::before { content: ''; display: inline-block; width: .45rem; height: .45rem; border-radius: 999px; background: #F7C65A; margin-right: .5rem; vertical-align: middle; }
-    .fhero-cta { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin: 1.4rem 0 0; color: rgba(255,255,255,.8); font-size: .95rem; }
-    .fhero-cta .btn { background: #fff; color: #142C7A; border-color: #fff; }
-    .fkind { min-height: 140px; }
-    .fkind::after { content: ''; position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; border-radius: 999px; background: rgba(255,255,255,.12); }
+    .fsearch { margin-top: 1.6rem; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, .7fr) auto; gap: .4rem; padding: .45rem; background: var(--surface);
+      border: 1.5px solid var(--line); border-radius: 999px; box-shadow: 0 14px 34px -22px rgba(15,27,61,.45); max-width: 940px; }
+    .fsearch label { margin: 0; display: grid; gap: .05rem; padding: .3rem 1.1rem; color: var(--ink); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .fsearch label + label { border-left: 1px solid var(--line); }
+    .fsearch input { border: 0; padding: .1rem 0; font: 500 .98rem var(--body); color: var(--ink); background: transparent; box-shadow: none; outline: none; min-width: 0; text-transform: none; letter-spacing: 0; }
+    .fsearch input::placeholder { color: var(--muted); opacity: .8; }
+    .fsearch .btn { border-radius: 999px; padding-inline: 1.7rem; }
+    @media (max-width: 760px) { .fsearch { grid-template-columns: 1fr 1fr; border-radius: 20px; } .fsearch label:first-child { grid-column: 1 / -1; } .fsearch label + label { border-left: 0; } .fsearch .btn { grid-column: 1 / -1; padding: .8rem; border-radius: 14px; } }
+    .fchips { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: 1rem; }
+    .fchips button { font: 600 .88rem var(--body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 999px; padding: .4rem .9rem; cursor: pointer; }
+    .fchips button:hover { border-color: var(--ink); }
+    .fchips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 
-    .fwrap { max-width: 1180px; margin: 0 auto; padding: clamp(1.8rem, 4vw, 2.8rem) clamp(1rem, 4vw, 2.5rem) 3.5rem; }
+    .fwrap { padding: 0 clamp(1rem, 4vw, 2.5rem) 3.5rem; }
     .fsec-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .fsec-head h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
-    .fsec-head p { margin: .25rem 0 0; color: var(--muted); }
+    .fsec-head h2 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+    .fsec-head p { margin: .2rem 0 0; color: var(--muted); }
+    .fsec { margin-top: clamp(2.2rem, 5vw, 3.4rem); }
 
-    /* the two result lists are driven by the search at the top */
+    /* the lists are driven by the search at the top */
     #findBox .mk-search, #findBox .mk-concierge, #findBox .mk-count, #plotsBox .pl-filters, #plotsBox .pl-head, #plotsBox .pl-n { display: none; }
+    #findBox .mk-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.4rem 1.1rem; }
+    #findBox .mk-card { border: 0; border-radius: 18px; background: transparent; }
+    #findBox .mk-photo { border-radius: 18px; }
+    #findBox .mk-body { padding: .7rem .2rem 0; }
+    #findBox .mk-foot { border-top: 0; padding-top: .3rem; }
+    #findBox .empty { display: none; }
     #plotsBox .pl-wrap { margin: 0; padding: 0; background: none; border: 0; }
     .fresults[data-empty="true"] { display: none; }
 
-    .fempty { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); gap: 1.5rem; align-items: center; padding: clamp(1.3rem, 3vw, 2rem); border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line); }
-    .fempty h3 { margin: 0 0 .4rem; font-size: 1.35rem; }
+    .fempty { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(240px, 1fr); gap: 1.5rem; align-items: center; padding: clamp(1.3rem, 3vw, 2rem); border-radius: 22px; background: var(--paper); }
+    .fempty h3 { margin: 0 0 .4rem; font-size: 1.3rem; }
     .fempty p { margin: 0 0 1rem; color: var(--muted); }
-    .fempty ol { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; counter-reset: s; }
-    .fempty li { counter-increment: s; display: flex; gap: .6rem; align-items: center; font-weight: 600; }
-    .fempty li::before { content: counter(s); flex: none; width: 1.7rem; height: 1.7rem; border-radius: 999px; display: grid; place-items: center; background: #F7B32B; color: #2A1A00; font-weight: 800; }
     @media (max-width: 760px) { .fempty { grid-template-columns: 1fr; } }
 
-    .fkinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
-    .fkind { position: relative; display: flex; flex-direction: column; justify-content: end; min-height: 170px; padding: 1rem; border-radius: 18px; color: #fff; text-align: left; border: 0; cursor: pointer; overflow: hidden; font: inherit;
-      background: var(--g); box-shadow: 0 14px 30px -22px rgba(15,27,61,.7); transition: transform .15s ease; }
-    .fkind:hover { transform: translateY(-3px); }
-    .fkind .ic { position: absolute; top: .8rem; right: .9rem; font-size: 2.6rem; opacity: .95; }
-    .fkind strong { font-family: var(--display); font-size: 1.12rem; }
-    .fkind span.s { font-size: .86rem; opacity: .88; }
-
     .fhow { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: h; }
-    .fhow li { counter-increment: h; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 1.1rem 1.1rem 1.2rem; }
-    .fhow li::before { content: counter(h); display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: #142C7A; color: #fff; font-weight: 800; margin-bottom: .6rem; }
+    .fhow li { counter-increment: h; padding: 1.1rem 1.1rem 1.2rem; border-radius: 18px; background: var(--paper); }
+    .fhow li::before { content: counter(h); display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--ink); color: var(--surface); font-weight: 800; margin-bottom: .6rem; }
     .fhow strong { display: block; font-family: var(--display); font-size: 1.05rem; margin-bottom: .2rem; }
-    .fsec { margin-top: clamp(2.2rem, 5vw, 3.4rem); }
-    .fcta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: clamp(2.2rem, 5vw, 3.4rem); padding: 1.4rem 1.6rem; border-radius: 22px; background: #FBF0DC; color: #2A1A00; }
-    .fcta h3 { margin: 0 0 .2rem; color: #2A1A00; } .fcta p { margin: 0; color: #5C4410; }
+    .fcta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: clamp(2.2rem, 5vw, 3.4rem); padding: 1.4rem 1.6rem; border-radius: 22px; background: var(--marigold-soft); }
+    .fcta h3 { margin: 0 0 .2rem; } .fcta p { margin: 0; color: var(--muted); }
+    .skel { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.1rem; }
+    .skel span { aspect-ratio: 4 / 3; border-radius: 18px; background: linear-gradient(90deg, var(--paper), var(--line), var(--paper)); background-size: 200% 100%; animation: sk 1.4s infinite linear; }
+    @keyframes sk { to { background-position: -200% 0; } }
   </style>
 </head>
 <body>
@@ -98,74 +91,60 @@
 
 <section class="fhero">
   <div class="fhero-in">
-    <span class="fkicker">Bengaluru · by the hour, the day or for regular batches</span>
-    <h1>Find the right space for your event, class or team</h1>
-    <p class="lead">Halls, studios, clubhouses, classrooms, rooftops and training rooms from our partner businesses. Tell us what you need: we pick spaces that fit, show you the pictures, and book it for you.</p>
+    <h1>Find a space for your next <em>event, class or team</em></h1>
+    <p class="lead">Halls, studios, rooftops, classrooms and training rooms from partner businesses across Bengaluru. See the photos, the hours and the price, and book through us.</p>
     <form class="fsearch" id="fsearch" role="search">
-      <label>What for<input name="q" placeholder="Yoga batch, birthday party, team offsite…" autocomplete="off"></label>
-      <label>Area<input name="area" placeholder="Jayanagar, HSR, Whitefield…" autocomplete="off"></label>
+      <label>What for<input name="q" placeholder="Yoga batch, birthday party, team offsite" autocomplete="off"></label>
+      <label>Area<input name="area" placeholder="Jayanagar, HSR, Whitefield" autocomplete="off"></label>
       <label>People<input name="people" type="number" min="1" placeholder="30"></label>
       <button class="btn" type="submit">Search</button>
     </form>
     <div class="fchips" role="group" aria-label="Popular searches">
-      <button type="button" data-q="event">Event venues</button>
-      <button type="button" data-q="yoga">Yoga & fitness</button>
-      <button type="button" data-q="dance">Dance studios</button>
+      <button type="button" data-q="" aria-pressed="true">All spaces</button>
+      <button type="button" data-q="hall">Halls</button>
+      <button type="button" data-q="studio">Studios</button>
+      <button type="button" data-q="rooftop">Rooftops</button>
       <button type="button" data-q="classroom">Classrooms</button>
-      <button type="button" data-q="terrace">Rooftops & terraces</button>
       <button type="button" data-q="training">Training rooms</button>
       <button type="button" data-q="kitchen">Kitchens</button>
       <button type="button" data-q="court">Courts & turfs</button>
     </div>
-    <p class="fhero-cta"><button class="btn" type="button" data-seek="request">Tell us what you need</button> <span>Takes a minute. We shortlist spaces and show you the pictures in your dashboard.</span></p>
-    <div class="ftrust"><span>Every space checked by our team</span><span>Your number stays private</span><span>Book and pay safely through PMB</span></div>
   </div>
 </section>
 
 <main class="fwrap">
-  <section class="fresults" id="resPlaces" data-empty="true">
-    <div class="fsec-head"><div><h2>Places available now</h2><p>Approved by our team. Ask about one and we coordinate with the owner.</p></div><span class="meta" id="nPlaces"></span></div>
-    <div id="plotsBox"></div>
-  </section>
-  <section class="fresults fsec" id="resListings" data-empty="true">
-    <div class="fsec-head"><div><h2>Spaces & professionals</h2><p>Book by the hour or the day. Our team approves every match.</p></div><span class="meta" id="nListings"></span></div>
+  <section class="fresults" id="resListings">
+    <div class="fsec-head"><div><h2 id="listHead">Spaces you can book</h2><p>Tap a space for photos, hours and amenities.</p></div><span class="meta" id="nListings"></span></div>
+    <div class="skel" id="skel"><span></span><span></span><span></span><span></span></div>
     <div id="findBox"></div>
   </section>
 
   <section id="noResults" hidden>
     <div class="fempty">
-      <div><h3 id="emptyTitle">We’ll find it for you</h3>
-        <p>Most of our partner spaces aren’t listed publicly. Tell us what you need in a minute: our team picks the spaces that fit and you see them in your dashboard as slides, with pictures.</p>
-        <button class="btn" type="button" data-seek="request">Tell us what you need</button> <button class="btn ghost" type="button" data-seek="login">I have an account</button></div>
-      <ol><li>Tell us what you need</li><li>Sign your CTA (two minutes)</li><li>See the spaces as slides</li><li>Book the one you like</li></ol>
+      <div><h3 id="emptyTitle">Nothing listed here yet</h3>
+        <p>Tell us what you need and our team finds spaces that fit. You'll see them in your dashboard with photos.</p>
+        <button class="btn" type="button" data-seek="request">Tell us what you need</button></div>
+      <p class="meta" style="margin:0">Many partner spaces aren't listed yet. Our team knows them and checks availability for you.</p>
     </div>
   </section>
 
-  <section class="fsec">
-    <div class="fsec-head"><div><h2>Spaces our partners offer</h2><p>Pick one and tell us your timings: we shortlist the best fits.</p></div></div>
-    <div class="fkinds">
-      <button class="fkind" type="button" data-seek="request" data-need="event" style="--g:linear-gradient(150deg,#E8590C,#C2255C)"><strong>Event venues</strong><span class="s">Banquet halls, lawns, clubhouses</span></button>
-      <button class="fkind" type="button" data-seek="request" data-need="yoga" style="--g:linear-gradient(150deg,#2B8A3E,#0B7285)"><strong>Yoga & fitness</strong><span class="s">Morning and evening batches</span></button>
-      <button class="fkind" type="button" data-seek="request" data-need="dance" style="--g:linear-gradient(150deg,#AE3EC9,#5F3DC4)"><strong>Dance studios</strong><span class="s">Mirror walls, wooden floors</span></button>
-      <button class="fkind" type="button" data-seek="request" data-need="tuition" style="--g:linear-gradient(150deg,#1971C2,#142C7A)"><strong>Classrooms</strong><span class="s">Evening and weekend batches</span></button>
-      <button class="fkind" type="button" data-seek="request" data-need="corporate" style="--g:linear-gradient(150deg,#364FC7,#0B1230)"><strong>Training & offsites</strong><span class="s">Meeting rooms, resorts</span></button>
-      <button class="fkind" type="button" data-seek="request" data-need="workshop" style="--g:linear-gradient(150deg,#F08C00,#D9480F)"><strong>Workshops & shoots</strong><span class="s">Cafes, studios, kitchens</span></button>
-      <button class="fkind" type="button" data-seek="request" data-need="kids" style="--g:linear-gradient(150deg,#0CA678,#1098AD)"><strong>Kids’ classes & camps</strong><span class="s">After school, holidays</span></button>
-      <button class="fkind" type="button" data-seek="request" data-need="sports" style="--g:linear-gradient(150deg,#5C940D,#2B8A3E)"><strong>Courts & turfs</strong><span class="s">Coaching by the hour</span></button>
-    </div>
+  <section class="fresults fsec" id="resPlaces" data-empty="true">
+    <div class="fsec-head"><div><h2>Places available now</h2><p>Approved by our team. Ask about one and we coordinate with the owner.</p></div><span class="meta" id="nPlaces"></span></div>
+    <div id="plotsBox"></div>
   </section>
 
   <section class="fsec">
-    <div class="fsec-head"><div><h2>How it works</h2></div></div>
+    <div class="fsec-head"><div><h2>How booking works</h2><p>Every booking goes through Partnermybusiness, so both sides are covered.</p></div></div>
     <ol class="fhow">
-      <li><strong>Tell us what you need</strong><span class="meta">What it’s for, the area, timings and number of people. Add sample pictures of what you like.</span></li>
-      <li><strong>Sign your CTA</strong><span class="meta">Short terms in your dashboard: book and pay through PMB, keep the pictures private.</span></li>
-      <li><strong>See the spaces as slides</strong><span class="meta">Our team picks spaces that fit and you flip through the pictures in your dashboard.</span></li>
-      <li><strong>Book the one you like</strong><span class="meta">Press “Book this”. We confirm with the owner and your PMB manager handles the rest.</span></li>
+      <li><strong>Pick a space</strong><span class="meta">Look through the photos, hours, amenities and price.</span></li>
+      <li><strong>Sign up and sign your CTA</strong><span class="meta">Short terms in your dashboard, plus a quick KYC. The owner has done the same.</span></li>
+      <li><strong>Send your booking</strong><span class="meta">The owner accepts and our team confirms it. Your number stays private.</span></li>
+      <li><strong>Use the space</strong><span class="meta">Your PMB manager coordinates everything with the owner.</span></li>
     </ol>
   </section>
 
-  <div class="fcta"><div><h3>Have a space that sits idle?</h3><p>List it free and earn from the hours you don’t use.</p></div><a class="btn" href="/login">List your space</a></div>
+  <div class="fcta"><div><h3>Can't find the right space?</h3><p>Tell us what you need. Our team finds it and shows you the photos in your dashboard.</p></div><button class="btn" type="button" data-seek="request">Tell us what you need</button></div>
+  <div class="fcta" style="background:var(--paper)"><div><h3>Have a space that sits idle?</h3><p>List it free and earn from the hours you don't use.</p></div><a class="btn ghost" href="/login">List your space</a></div>
 </main>
 <script src="/js/api.js"></script>
 <script src="/js/market.js"></script>
@@ -184,21 +163,25 @@
   }
   Plots.renderBrowse($('plotsBox'), { user });
   Market.renderBrowse($('findBox'), { user });
+  // spaces only on this page
+  const spacesTab = () => $('findBox').querySelector('[data-kind="space"]');
+  if (spacesTab()) spacesTab().click();
 
-  // The search at the top drives both lists; a section with nothing in it is hidden, and when both are empty
-  // the "we'll find it for you" panel shows instead
+  // The search at the top drives both lists; when nothing matches, the "we'll find it for you" panel shows
   const loading = box => /Loading/.test(box.textContent) && !box.querySelector('.pl-card, .mk-card');
   const setText = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };   // only real changes (the observer watches this area)
   function sync() {
-    if (loading($('plotsBox')) || loading($('findBox'))) return;
-    const p = $('plotsBox').querySelectorAll('.pl-card').length, l = $('findBox').querySelectorAll('.mk-card').length;
+    if (loading($('findBox'))) return;
+    $('skel').hidden = true;
+    const p = loading($('plotsBox')) ? 0 : $('plotsBox').querySelectorAll('.pl-card').length, l = $('findBox').querySelectorAll('.mk-card').length;
     $('resPlaces').dataset.empty = String(!p);
     $('resListings').dataset.empty = String(!l);
     setText('nPlaces', p ? `${p} ${p === 1 ? 'place' : 'places'}` : '');
-    setText('nListings', l ? `${l} ${l === 1 ? 'listing' : 'listings'}` : '');
-    const q = $('fsearch').q.value.trim();
-    $('noResults').hidden = Boolean(p || l);
-    setText('emptyTitle', q ? `Nothing listed for “${q}” yet. We’ll find it for you` : 'We’ll find it for you');
+    setText('nListings', l ? `${l} ${l === 1 ? 'space' : 'spaces'}` : '');
+    const q = $('fsearch').q.value.trim(), a = $('fsearch').area.value.trim();
+    setText('listHead', q || a ? `Spaces${q ? ` for “${q}”` : ''}${a ? ` near ${a}` : ''}` : 'Spaces you can book');
+    $('noResults').hidden = Boolean(l);
+    setText('emptyTitle', q || a ? 'Nothing listed for that yet. We’ll find it for you' : 'New spaces are being added. We’ll find one for you');
   }
   new MutationObserver(sync).observe(document.querySelector('.fwrap'), { childList: true, subtree: true });
 
@@ -209,7 +192,7 @@
     const pq = $('plotsBox').querySelector('[data-f="q"]'), pa = $('plotsBox').querySelector('[data-f="area"]');
     if (pq) { pq.value = f.q.value; pa.value = f.area.value; pq.dispatchEvent(new Event('input', { bubbles: true })); }
   }
-  $('fsearch').addEventListener('submit', e => { e.preventDefault(); search(); document.querySelector('.fwrap').scrollIntoView({ behavior: 'smooth' }); });
+  $('fsearch').addEventListener('submit', e => { e.preventDefault(); search(); $('resListings').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   document.querySelector('.fchips').addEventListener('click', e => {
     const b = e.target.closest('[data-q]');
     if (!b) return;

@@ -55,7 +55,8 @@ app.use((err, req, res, next) => {
     return res.status(409).json({ error: 'That record already exists' });
   }
   if (!err.expose) console.error(err);
-  res.status(err.status || 500).json({ error: err.expose ? err.message : 'Something went wrong on the server' });
+  res.status(err.status || 500).json({ error: err.expose ? err.message : 'Something went wrong on the server',
+    ...(err.expose && typeof err.code === 'string' ? { code: err.code, ...(err.ctaUrl ? { ctaUrl: err.ctaUrl } : {}) } : {}) });
 });
 
 const PORT = process.env.PORT || 3000;

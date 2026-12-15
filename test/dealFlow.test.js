@@ -49,7 +49,7 @@ test('seller publishes, buyer requests, PMB approves and collects its share, the
   // Booking needs KYC on both sides (utils/kyc.js): without it the request is refused
   const KYC = { aadhaarLast4: '9012', pan: 'ABCDE1234F', accountName: 'Test', accountNumber: '123456789012', ifsc: 'HDFC0001234',
     docs: { aadhaar: { key: 'a.jpg' }, pan: { key: 'p.jpg' }, bank: { key: 'b.jpg' } } };
-  seller.kyc = KYC; await seller.save();
+  seller.kyc = KYC; seller.ctaAcceptance = { version: require('../utils/ctaFull').CTA_VERSION }; await seller.save();
 
   // 1. Publish: live straight away and the team inbox is told
   const pub = await call('POST', '/market/my/listings', seller, { title: 'Banquet hall, weekday mornings', price: 20000, priceUnit: 'slot', capacity: 120 });
@@ -62,7 +62,14 @@ test('seller publishes, buyer requests, PMB approves and collects its share, the
   // 2. Buyer requests: goes straight to the seller, no contact details shared
   const blocked = await call('POST', '/market/requests', buyer, { listingId: pub.body.listing.id, purpose: 'Product launch', people: 80, budget: 40000 });
   assert.equal(blocked.status, 403, 'no booking before KYC');
-  assert.match(blocked.body.error, /KYC.*Aadhaar number.*PAN/);
+  assert.equal(blocked.body.code, undefined);
+  assert.match(blocked.body.error, /CTA/, 'no booking before the seeker CTA');
+  buyer.seekerCta = { version: require('../utils/ctaSeeker').SEEKER_CTA_VERSION }; await buyer.save();
+  const noKyc = await call('POST', '/market/requests', buyer, { listingId: pub.body.listing.id, purpose: 'Product launch', people: 80, budget: 40000 });
+  assert.equal(noKyc.status, 403, 'no booking before KYC');
+  assert.match(noKyc.body.error, /KYC.*Aadhaar number.*PAN/);
+  const guest = await call('POST', '/market/requests', null, { listingId: pub.body.listing.id, purpose: 'Party', name: 'G', email: 'g@example.com', termsAccepted: true });
+  assert.equal(guest.status, 401, 'guests log in first');
   buyer.kyc = KYC; await buyer.save();
   const req = await call('POST', '/market/requests', buyer, { listingId: pub.body.listing.id, purpose: 'Product launch', people: 80, budget: 40000 });
   assert.equal(req.status, 201);

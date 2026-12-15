@@ -13,7 +13,7 @@ async function api(path, { method = 'GET', body } = {}) {
     body: body ? (isFormData ? body : JSON.stringify(body)) : undefined
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) throw Object.assign(new Error(data.error || `Request failed (${res.status})`), { status: res.status, code: data.code, ctaUrl: data.ctaUrl });
   return data;
 }
 

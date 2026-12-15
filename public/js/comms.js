@@ -274,8 +274,31 @@
   async function setup() {
     body().innerHTML = `<p class="meta">Admin only. Everything that sends WhatsApp from the PMB number is set up here: the lists, the message templates Meta approves, test messages, and the daily switch. Both programmes share one daily limit.</p>
       <h2 class="comms-h2">Space provider outreach</h2><div id="setupProv"><p class="meta">Loading…</p></div>
+      <h2 class="comms-h2">Potential providers: photos and details</h2><div id="setupList"><p class="meta">Loading…</p></div>
       <h2 class="comms-h2">Space seeker outreach</h2><div id="setupSeek"><p class="meta">Loading…</p></div>`;
-    await Promise.all([campaign(), seekerSetup()]);
+    await Promise.all([campaign(), listingAsk(), seekerSetup()]);
+  }
+  // Potential space providers (signed the CTA): one WhatsApp asking for photos, price, hours and amenities for their listing.
+  // New ones get it automatically when they sign; this sends it to the ones who were potential already.
+  async function listingAsk() {
+    const el = document.getElementById('setupList');
+    let d;
+    try { d = await hub('/listing-ask'); } catch (e) { el.innerHTML = `<p class="error-box">${esc(e.message)}</p>`; return; }
+    const st = Object.values(d.templates || {})[0] || 'not created';
+    el.innerHTML = `<div class="comms-card">
+        <p class="meta">When a space provider signs the CTA, they get one WhatsApp asking them to add photos, price, the hours it's free and amenities in their dashboard. Whatever they add goes live on the Find a space page straight away, and seekers book it through PMB (both sides sign the CTA and do KYC; 25% of the booking is PMB's share).</p>
+        <div class="comms-bar"><span class="meta">Potential providers: <strong>${d.potential}</strong> · asked: <strong>${d.asked}</strong> · listed a space: <strong>${d.listed}</strong> · not asked yet: <strong>${d.toAsk}</strong></span></div>
+        <p class="meta">Template ${esc(Object.keys(d.templates || {})[0] || '')} <span class="pill ${st === 'approved' ? 'approved' : st === 'not created' ? 'rejected' : 'pending'}">${esc(st)}</span></p>
+        <div class="comms-bar"><button class="btn ghost" type="button" id="laTpl">Create template</button>
+          <button class="btn" type="button" id="laSend" ${d.toAsk ? '' : 'disabled'}>Ask ${d.toAsk} provider${d.toAsk === 1 ? '' : 's'} now</button></div>
+        <details><summary class="meta">The message</summary><div class="meta" style="white-space:pre-wrap;margin:.4rem 0">${esc(d.text)}</div></details>
+      </div>`;
+    const re = () => window.loadComms();
+    document.getElementById('laTpl').addEventListener('click', () => run(() => hub('/listing-ask/templates', { method: 'POST', body: {} }), (r) => r.map((x) => `${x.name}: ${x.ok ? 'sent for approval' : x.error}`).join(' · ')).then(re));
+    document.getElementById('laSend').addEventListener('click', () => {
+      if (confirm(`Send the photos-and-details WhatsApp to ${d.toAsk} potential space provider${d.toAsk === 1 ? '' : 's'} from the PMB number?`))
+        run(() => hub('/listing-ask/send', { method: 'POST', body: {} }), (r) => `Sent ${r.sent}${r.reason ? ` (stopped: ${r.reason})` : ''}${r.errors?.length ? `, ${r.errors.length} failed` : ''}`).then(re);
+    });
   }
   async function seekerSetup() {
     const el = document.getElementById('setupSeek');

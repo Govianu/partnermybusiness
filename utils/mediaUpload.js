@@ -26,7 +26,8 @@ const TYPES = [
 const KIND_GROUP = {
   business_image: 'image',
   seeker_sample: 'image',     // a space seeker's sample pictures of what they want
-  shortlist_image: 'image',   // pictures of a space the PMB team shortlisted for a seeker (stored as the seeker's)
+  shortlist_image: 'image',
+  listing_image: 'image',     // photos of a space a business listed (shown publicly once the listing is live)   // pictures of a space the PMB team shortlisted for a seeker (stored as the seeker's)
   portfolio_image: 'image',
   business_video: 'video',
   intro_video: 'video',
