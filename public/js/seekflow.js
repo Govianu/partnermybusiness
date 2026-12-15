@@ -1,7 +1,9 @@
-/* Space seekers on the public site: one pop-up for "Tell us what you need" (two short steps, then the email code
+/* Space seekers on the public site: "Tell us what you need" (two short steps, then the email code
    opens their dashboard) and for "Log in" (email, then code). No separate page. Used by /find; /need-space links
    (WhatsApp, emails) land on /find#request with the same details filled in.
-   Opens with: <button data-seek="request" data-need="yoga">, <a data-seek="login">, or the #request / #login hash. */
+   Opens with: <button data-seek="request" data-need="yoga">, <a data-seek="login">, or the #request / #login hash.
+   SeekFlow.mount(el) puts the same form inside the page (the /find hero card); then every trigger fills that card
+   instead of opening a pop-up. */
 (function () {
   const NEEDS = ['Yoga, fitness or Zumba classes', 'Dance classes or rehearsals', 'Martial arts or self-defence classes', 'Music classes or recitals',
     "Kids' classes, camps or activities", 'Tuition, coaching or spoken English batches', 'Workshops (art, craft, theatre, wellness)', 'An event or a party',
@@ -38,21 +40,29 @@
   .sx-code { font: 700 1.6rem var(--display); letter-spacing: .5em; text-align: center; padding: .6rem; }
   .sx-link { background: none; border: 0; padding: 0; color: var(--teal); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
   .sx-done { text-align: center; padding: 1rem 0; }
-  @media (max-width: 560px) { .sx-grid { grid-template-columns: 1fr; } }`;
+  @media (max-width: 560px) { .sx-grid { grid-template-columns: 1fr; } }
+  .sx.sx-inline { width: auto; max-height: none; border-radius: 0; box-shadow: none; background: transparent; }
+  .sx-inline .sx-top { padding: 0 0 .2rem; border: 0; }
+  .sx-inline .sx-top strong { font-size: 1.45rem; letter-spacing: -.01em; }
+  .sx-inline .sx-steps, .sx-inline .sx-body { padding-inline: 0; }
+  .sx-inline .sx-body { padding-bottom: 0; }
+  .sx-inline .sx-needs button { font-size: .84rem; padding: .38rem .7rem; }`;
 
-  let dlg, state = {};
+  let dlg, inline = false, state = {};
   const $ = sel => dlg.querySelector(sel);
   const val = name => (dlg.querySelector(`[name="${name}"]`)?.value || '').trim();
 
+  let styled = false;
+  function style() { if (styled) return; styled = true; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
   function ensure() {
     if (dlg) return;
-    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    style();
     dlg = document.createElement('dialog'); dlg.className = 'sx'; dlg.setAttribute('aria-labelledby', 'sxTitle');
     document.body.appendChild(dlg);
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.sx-x')) dlg.close(); });
     dlg.addEventListener('close', () => { if (/^#(request|login)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); });
   }
-  const frame = (title, steps, step, inner) => `<div class="sx-top"><strong id="sxTitle">${title}</strong><button type="button" class="sx-x" aria-label="Close">×</button></div>
+  const frame = (title, steps, step, inner) => `<div class="sx-top"><strong id="sxTitle">${title}</strong>${inline ? '' : '<button type="button" class="sx-x" aria-label="Close">×</button>'}</div>
     ${steps ? `<ol class="sx-steps">${steps.map((s, i) => `<li class="${i <= step ? 'on' : ''}">${i + 1}. ${s}</li>`).join('')}</ol>` : ''}
     <div class="sx-body">${inner}</div>`;
   const fail = msg => { const e = $('.sx-err'); if (e) e.textContent = msg; };
@@ -156,7 +166,13 @@
       try { const r = await api('/auth/request-otp', { method: 'POST', body: { email } }); state.email = email; state.profileId = null; state.devOtp = r.devOtp; stepCode(false); }
       catch (ex) { fail(ex.message); btn.disabled = false; }
     };
-    if (!dlg.open) dlg.showModal();
+    show();
+  }
+  function show() {
+    if (!inline) { if (!dlg.open) dlg.showModal(); return; }
+    const r = dlg.getBoundingClientRect();
+    if (r.top < 60 || r.top > innerHeight * .6) dlg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => dlg.querySelector('input:not([type=checkbox]):not([name=bot])')?.focus({ preventScroll: true }), 350);
   }
 
   function request(prefill = {}) {
@@ -165,7 +181,15 @@
     const need = want ? NEEDS.find(n => n.toLowerCase().includes(want)) : '';
     state.form = { ...(state.form || {}), ...Object.fromEntries(Object.entries({ ...prefill, need }).filter(([, v]) => v)) };
     stepSpace();
-    if (!dlg.open) dlg.showModal();
+    show();
+  }
+  // the form inside the page
+  function mount(el, prefill = {}) {
+    style();
+    dlg = el; inline = true;
+    el.classList.add('sx', 'sx-inline');
+    state.form = { ...(state.form || {}), ...Object.fromEntries(Object.entries(prefill).filter(([, v]) => v)) };
+    stepSpace();
   }
 
   document.addEventListener('click', e => {
@@ -175,10 +199,10 @@
     t.dataset.seek === 'login' ? login() : request({ need: t.dataset.need || '', area: document.querySelector('#fsearch [name=area]')?.value.trim() || '' });
   });
   // links from WhatsApp and emails: /find?phone=…&need=yoga&area=…#request
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('load', () => {
     const q = new URLSearchParams(location.search);
     if (location.hash === '#request') request({ phone: q.get('phone') || '', name: q.get('name') || '', area: q.get('area') || '', need: q.get('need') || '' });
     if (location.hash === '#login') login();
   });
-  window.SeekFlow = { request, login };
+  window.SeekFlow = { request, login, mount };
 })();
