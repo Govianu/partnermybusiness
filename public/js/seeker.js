@@ -16,7 +16,7 @@
       ph = Math.min(ph, pics.length - 1);
       el.innerHTML = `<div class="sk-deck" tabindex="0" aria-roledescription="slides" aria-label="Spaces picked for you">
         <div class="sk-stage">
-          ${pics[ph] ? `<img src="${esc(pics[ph])}" alt="${esc(it.title)}, picture ${ph + 1} of ${pics.length}">` : '<div class="sk-nopic" aria-hidden="true">🏛️</div>'}
+          ${pics[ph] ? `<img src="${esc(pics[ph])}" alt="${esc(it.title)}, picture ${ph + 1} of ${pics.length}">` : '<div class="sk-nopic">Pictures coming soon</div>'}
           ${pics.length > 1 ? `<button class="sk-arrow prev" type="button" data-ph="-1" aria-label="Previous picture">‹</button><button class="sk-arrow next" type="button" data-ph="1" aria-label="Next picture">›</button>
             <div class="sk-dots">${pics.map((_, k) => `<button type="button" data-dot="${k}" aria-label="Picture ${k + 1}" ${k === ph ? 'aria-current="true"' : ''}></button>`).join('')}</div>` : ''}
           <span class="sk-counter">Space ${i + 1} of ${items.length}</span>
@@ -25,7 +25,7 @@
         <div class="sk-info">
           <span class="pill ${it.status === 'confirmed' ? 'approved' : it.status === 'book' ? 'pending' : it.status === 'pass' ? 'rejected' : 'info'}">${esc(it.statusText)}</span>
           <h2>${esc(it.title)}</h2>
-          <ul class="sk-facts">${[['📍', it.area], ['📐', it.size], ['💰', it.price]].filter(x => x[1]).map(([ic, v]) => `<li><span aria-hidden="true">${ic}</span> ${esc(v)}</li>`).join('')}</ul>
+          <ul class="sk-facts">${[['Area', it.area], ['Size', it.size], ['Price', it.price]].filter(x => x[1]).map(([k, v]) => `<li><span class="sk-k">${k}</span> ${esc(v)}</li>`).join('')}</ul>
           ${it.notes ? `<p class="sk-notes">${esc(it.notes)}</p>` : ''}
           ${it.status === 'shared' || it.status === 'pass' ? `<form class="sk-book" novalidate>
               <label for="skWhen">When do you need it?</label><input id="skWhen" name="when" maxlength="200" placeholder="e.g. Sat 20 Dec, 6–10 PM, or Mon–Fri 6–8 AM">
@@ -40,7 +40,7 @@
         </div>
       </div>
       <div class="sk-strip" role="list">${items.map((x, k) => `<button type="button" role="listitem" data-jump="${k}" class="${k === i ? 'on' : ''}">
-        ${x.photos[0] ? `<img src="${esc(x.photos[0])}" alt="" loading="lazy">` : '<span aria-hidden="true">🏛️</span>'}<span>${esc(x.title)}</span></button>`).join('')}</div>`;
+        ${x.photos[0] ? `<img src="${esc(x.photos[0])}" alt="" loading="lazy">` : '<span class="sk-ph">No picture</span>'}<span>${esc(x.title)}</span></button>`).join('')}</div>`;
     };
     el.onclick = async e => {
       const t = e.target.closest('button');
@@ -107,7 +107,7 @@
       slides(el, live, { onChange: () => { load(true).then(badge); } });
     } catch (e) { el.innerHTML = `<p class="error-box">${esc(e.message)}</p>`; }
   }
-  const wantNudge = d => d.samples.length ? '' : `<div class="sk-nudge"><span aria-hidden="true">🖼️</span><div><strong>Show us what you like</strong>
+  const wantNudge = d => d.samples.length ? '' : `<div class="sk-nudge"><div><strong>Show us what you like</strong>
     <p class="meta">Add a few sample pictures of the kind of space you want, and we’ll pick closer matches.</p></div><a class="btn ghost small" href="#want">Add pictures</a></div>`;
   function badge(d) {
     const b = $('spacesBadge');
@@ -165,7 +165,7 @@
       const d = await load(true);
       const mine = d.shortlist.filter(x => x.status === 'book' || x.status === 'confirmed');
       el.innerHTML = mine.length ? `<div class="sk-bookings">${mine.map(it => `<article class="sk-bk">
-          ${it.photos[0] ? `<img src="${esc(it.photos[0])}" alt="" loading="lazy">` : '<span class="sk-bk-pic" aria-hidden="true">🏛️</span>'}
+          ${it.photos[0] ? `<img src="${esc(it.photos[0])}" alt="" loading="lazy">` : '<span class="sk-bk-pic">No picture</span>'}
           <div><h3>${esc(it.title)}</h3><p class="meta">${esc([it.area, it.price].filter(Boolean).join(' · '))}</p>
             <ol class="mk-steps"><li class="done">Requested</li><li class="${it.status === 'confirmed' ? 'done' : ''}">Team confirming with the owner</li><li class="${it.status === 'confirmed' ? 'done' : ''}">Booked</li><li class="${it.status === 'confirmed' ? 'done' : ''}">Details & payment</li></ol>
             ${it.reply ? `<p class="meta">Your note: ${esc(it.reply)}</p>` : ''}</div></article>`).join('')}</div>`

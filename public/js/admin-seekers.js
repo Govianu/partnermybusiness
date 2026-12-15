@@ -50,7 +50,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><h3 style="margin:0">Their shortlist (${s.shortlist.length})</h3>
           ${s.shortlist.length ? '<button class="btn ghost small" type="button" data-notify>Email them: spaces ready</button>' : ''}</div>
         ${s.shortlist.length ? s.shortlist.map(it => `<div class="sl-item" style="display:grid;grid-template-columns:110px 1fr;gap:.9rem;padding:.8rem 0;border-top:1px solid var(--line);margin-top:.6rem">
-          ${it.photos[0] ? `<img src="${esc(it.photos[0])}" alt="" style="width:110px;height:80px;object-fit:cover;border-radius:10px">` : '<span style="font-size:2rem">🏛️</span>'}
+          ${it.photos[0] ? `<img src="${esc(it.photos[0])}" alt="" style="width:110px;height:80px;object-fit:cover;border-radius:10px">` : '<span class="meta">No picture</span>'}
           <div><strong>${esc(it.title)}</strong> ${pill(it.status === 'confirmed' ? 'approved' : it.status === 'book' ? 'pending' : it.status === 'pass' ? 'rejected' : 'new').replace(/>[^<]*</, `>${esc(STATUS[it.status])}<`)}
             <div class="meta">${esc([it.area, it.size, it.price].filter(Boolean).join(' · '))} · ${it.photos.length} picture${it.photos.length === 1 ? '' : 's'}</div>
             ${it.status === 'book' ? `<p class="meta"><strong>Wants to book:</strong> ${esc(it.reply || '')} ${it.respondedAt ? '(' + fmtDate(it.respondedAt) + ')' : ''}</p>` : ''}

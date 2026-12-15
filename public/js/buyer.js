@@ -14,7 +14,7 @@
   const drawBar = () => {
     const unsigned = cta && !cta.accepted;
     document.getElementById('ctaBar').innerHTML = `<div class="ctabar" style="--accent:#1B3A9E;--accent-soft:#E6EBFA">
-    <div class="ctabar-who"><span class="ctabar-icon" aria-hidden="true">🔎</span>
+    <div class="ctabar-who"><span class="ctabar-icon" aria-hidden="true"></span>
       <span><strong>${esc(user.buyer?.company || user.name)}</strong><small>${unsigned ? 'Sign your CTA and see pictures of the spaces we pick for you' : esc(type)}</small></span></div>
     <div class="ctabar-actions">
       <a class="btn ghost" href="#requests">My bookings</a>

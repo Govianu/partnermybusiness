@@ -44,7 +44,11 @@
     .fchips button { font: 600 .9rem var(--body); color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: .42rem .9rem; cursor: pointer; }
     .fchips button:hover, .fchips button[aria-pressed="true"] { background: #fff; color: #142C7A; }
     .ftrust { display: flex; gap: .6rem 1.6rem; flex-wrap: wrap; margin-top: 1.6rem; color: rgba(255,255,255,.8); font-size: .92rem; }
-    .ftrust span::before { content: '✓ '; color: #F7C65A; font-weight: 800; }
+    .ftrust span::before { content: ''; display: inline-block; width: .45rem; height: .45rem; border-radius: 999px; background: #F7C65A; margin-right: .5rem; vertical-align: middle; }
+    .fhero-cta { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin: 1.4rem 0 0; color: rgba(255,255,255,.8); font-size: .95rem; }
+    .fhero-cta .btn { background: #fff; color: #142C7A; border-color: #fff; }
+    .fkind { min-height: 140px; }
+    .fkind::after { content: ''; position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; border-radius: 999px; background: rgba(255,255,255,.12); }
 
     .fwrap { max-width: 1180px; margin: 0 auto; padding: clamp(1.8rem, 4vw, 2.8rem) clamp(1rem, 4vw, 2.5rem) 3.5rem; }
     .fsec-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -86,16 +90,15 @@
   <a class="brandmark" href="/">Partnermybusiness<span>.ai</span></a>
   <nav aria-label="Main">
     <a href="/">Home</a>
-    <a href="/need-space">Need a space?</a>
     <a href="/login">List your space</a>
-    <a class="btn ghost small" href="/login?next=buyer#login" id="loginLink">Log in</a>
-    <a class="btn small" href="/need-space" id="signupLink">Sign up free</a>
+    <a class="btn ghost small" href="#login" data-seek="login" id="loginLink">Log in</a>
+    <a class="btn small" href="#request" data-seek="request" id="signupLink">Tell us what you need</a>
   </nav>
 </header>
 
 <section class="fhero">
   <div class="fhero-in">
-    <span class="fkicker">📍 Bengaluru · by the hour, the day or for regular batches</span>
+    <span class="fkicker">Bengaluru · by the hour, the day or for regular batches</span>
     <h1>Find the right space for your event, class or team</h1>
     <p class="lead">Halls, studios, clubhouses, classrooms, rooftops and training rooms from our partner businesses. Tell us what you need: we pick spaces that fit, show you the pictures, and book it for you.</p>
     <form class="fsearch" id="fsearch" role="search">
@@ -105,15 +108,16 @@
       <button class="btn" type="submit">Search</button>
     </form>
     <div class="fchips" role="group" aria-label="Popular searches">
-      <button type="button" data-q="event">🎉 Event venues</button>
-      <button type="button" data-q="yoga">🧘 Yoga & fitness</button>
-      <button type="button" data-q="dance">💃 Dance studios</button>
-      <button type="button" data-q="classroom">📚 Classrooms</button>
-      <button type="button" data-q="terrace">🌇 Rooftops & terraces</button>
-      <button type="button" data-q="training">💼 Training rooms</button>
-      <button type="button" data-q="kitchen">🍳 Kitchens</button>
-      <button type="button" data-q="court">🏸 Courts & turfs</button>
+      <button type="button" data-q="event">Event venues</button>
+      <button type="button" data-q="yoga">Yoga & fitness</button>
+      <button type="button" data-q="dance">Dance studios</button>
+      <button type="button" data-q="classroom">Classrooms</button>
+      <button type="button" data-q="terrace">Rooftops & terraces</button>
+      <button type="button" data-q="training">Training rooms</button>
+      <button type="button" data-q="kitchen">Kitchens</button>
+      <button type="button" data-q="court">Courts & turfs</button>
     </div>
+    <p class="fhero-cta"><button class="btn" type="button" data-seek="request">Tell us what you need</button> <span>Takes a minute. We shortlist spaces and show you the pictures in your dashboard.</span></p>
     <div class="ftrust"><span>Every space checked by our team</span><span>Your number stays private</span><span>Book and pay safely through PMB</span></div>
   </div>
 </section>
@@ -132,7 +136,7 @@
     <div class="fempty">
       <div><h3 id="emptyTitle">We’ll find it for you</h3>
         <p>Most of our partner spaces aren’t listed publicly. Tell us what you need in a minute: our team picks the spaces that fit and you see them in your dashboard as slides, with pictures.</p>
-        <a class="btn" href="/need-space" id="emptyCta">Tell us what you need</a> <a class="btn ghost" href="/login?next=buyer#login">I have an account</a></div>
+        <button class="btn" type="button" data-seek="request">Tell us what you need</button> <button class="btn ghost" type="button" data-seek="login">I have an account</button></div>
       <ol><li>Tell us what you need</li><li>Sign your CTA (two minutes)</li><li>See the spaces as slides</li><li>Book the one you like</li></ol>
     </div>
   </section>
@@ -140,14 +144,14 @@
   <section class="fsec">
     <div class="fsec-head"><div><h2>Spaces our partners offer</h2><p>Pick one and tell us your timings: we shortlist the best fits.</p></div></div>
     <div class="fkinds">
-      <button class="fkind" type="button" data-need="event" style="--g:linear-gradient(150deg,#E8590C,#C2255C)"><span class="ic">🎉</span><strong>Event venues</strong><span class="s">Banquet halls, lawns, clubhouses</span></button>
-      <button class="fkind" type="button" data-need="yoga" style="--g:linear-gradient(150deg,#2B8A3E,#0B7285)"><span class="ic">🧘</span><strong>Yoga & fitness</strong><span class="s">Morning and evening batches</span></button>
-      <button class="fkind" type="button" data-need="dance" style="--g:linear-gradient(150deg,#AE3EC9,#5F3DC4)"><span class="ic">💃</span><strong>Dance studios</strong><span class="s">Mirror walls, wooden floors</span></button>
-      <button class="fkind" type="button" data-need="tuition" style="--g:linear-gradient(150deg,#1971C2,#142C7A)"><span class="ic">📚</span><strong>Classrooms</strong><span class="s">Evening and weekend batches</span></button>
-      <button class="fkind" type="button" data-need="corporate" style="--g:linear-gradient(150deg,#364FC7,#0B1230)"><span class="ic">💼</span><strong>Training & offsites</strong><span class="s">Meeting rooms, resorts</span></button>
-      <button class="fkind" type="button" data-need="workshop" style="--g:linear-gradient(150deg,#F08C00,#D9480F)"><span class="ic">🎨</span><strong>Workshops & shoots</strong><span class="s">Cafes, studios, kitchens</span></button>
-      <button class="fkind" type="button" data-need="kids" style="--g:linear-gradient(150deg,#0CA678,#1098AD)"><span class="ic">🧸</span><strong>Kids’ classes & camps</strong><span class="s">After school, holidays</span></button>
-      <button class="fkind" type="button" data-need="sports" style="--g:linear-gradient(150deg,#5C940D,#2B8A3E)"><span class="ic">🏸</span><strong>Courts & turfs</strong><span class="s">Coaching by the hour</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="event" style="--g:linear-gradient(150deg,#E8590C,#C2255C)"><strong>Event venues</strong><span class="s">Banquet halls, lawns, clubhouses</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="yoga" style="--g:linear-gradient(150deg,#2B8A3E,#0B7285)"><strong>Yoga & fitness</strong><span class="s">Morning and evening batches</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="dance" style="--g:linear-gradient(150deg,#AE3EC9,#5F3DC4)"><strong>Dance studios</strong><span class="s">Mirror walls, wooden floors</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="tuition" style="--g:linear-gradient(150deg,#1971C2,#142C7A)"><strong>Classrooms</strong><span class="s">Evening and weekend batches</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="corporate" style="--g:linear-gradient(150deg,#364FC7,#0B1230)"><strong>Training & offsites</strong><span class="s">Meeting rooms, resorts</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="workshop" style="--g:linear-gradient(150deg,#F08C00,#D9480F)"><strong>Workshops & shoots</strong><span class="s">Cafes, studios, kitchens</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="kids" style="--g:linear-gradient(150deg,#0CA678,#1098AD)"><strong>Kids’ classes & camps</strong><span class="s">After school, holidays</span></button>
+      <button class="fkind" type="button" data-seek="request" data-need="sports" style="--g:linear-gradient(150deg,#5C940D,#2B8A3E)"><strong>Courts & turfs</strong><span class="s">Coaching by the hour</span></button>
     </div>
   </section>
 
@@ -166,6 +170,7 @@
 <script src="/js/api.js"></script>
 <script src="/js/market.js"></script>
 <script src="/js/plots.js"></script>
+<script src="/js/seekflow.js"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id);
@@ -175,6 +180,7 @@
     $('loginLink').textContent = 'My dashboard';
     $('loginLink').href = `/${user.role}`;
     $('signupLink').hidden = true;
+    $('loginLink').removeAttribute('data-seek');
   }
   Plots.renderBrowse($('plotsBox'), { user });
   Market.renderBrowse($('findBox'), { user });
@@ -196,19 +202,12 @@
   }
   new MutationObserver(sync).observe(document.querySelector('.fwrap'), { childList: true, subtree: true });
 
-  const needLink = need => {
-    const f = $('fsearch'), qs = new URLSearchParams();
-    if (need) qs.set('need', need);
-    if (f.area.value.trim()) qs.set('area', f.area.value.trim());
-    return '/need-space' + (qs.toString() ? '?' + qs : '');
-  };
   function search() {
     const f = $('fsearch');
     const mk = $('findBox').querySelector('form.mk-search');
     if (mk) { mk.q.value = f.q.value; mk.area.value = f.area.value; mk.people.value = f.people.value; mk.requestSubmit(); }
     const pq = $('plotsBox').querySelector('[data-f="q"]'), pa = $('plotsBox').querySelector('[data-f="area"]');
     if (pq) { pq.value = f.q.value; pa.value = f.area.value; pq.dispatchEvent(new Event('input', { bubbles: true })); }
-    $('emptyCta').href = needLink(f.q.value.trim().split(/\s+/)[0] || '');
   }
   $('fsearch').addEventListener('submit', e => { e.preventDefault(); search(); document.querySelector('.fwrap').scrollIntoView({ behavior: 'smooth' }); });
   document.querySelector('.fchips').addEventListener('click', e => {
@@ -217,10 +216,6 @@
     document.querySelectorAll('.fchips [data-q]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     $('fsearch').q.value = b.dataset.q;
     search();
-  });
-  document.querySelector('.fkinds').addEventListener('click', e => {
-    const b = e.target.closest('[data-need]');
-    if (b) location.href = needLink(b.dataset.need);
   });
   if (location.hash === '#plots') $('resPlaces').scrollIntoView();
 })();
