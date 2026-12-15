@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/market.css">
+  <link rel="stylesheet" href="/css/seeker.css">
   <link rel="stylesheet" href="/css/comms.css">
   <link rel="stylesheet" href="/css/plots.css">
 </head>
@@ -30,6 +31,7 @@
       <a href="#comms" data-view="comms">WhatsApp &amp; Calls</a>
       <a href="#plots" data-view="plots">Approvals</a>
       <a href="#import" data-view="import">Import from Maps</a>
+      <a href="#seekers" data-view="seekers">Space seekers</a>
       <a href="#bookings" data-view="bookings">Bookings & splits</a>
     </nav>
     <div class="side-foot"><button class="link-btn" onclick="logout()">Log out</button></div>
@@ -175,6 +177,11 @@
       </table></div>
     </section>
 
+    <section id="view-seekers" hidden>
+      <div class="view-head"><div><h1>Space seekers</h1><p>People looking for a space. Add the spaces that fit, with pictures: they see them as slides in their dashboard once they sign their CTA, and press “Book this”.</p></div></div>
+      <div id="seekersBox"></div>
+    </section>
+
     <section id="view-bookings" hidden>
       <div class="view-head"><div><h1>Bookings & splits</h1><p>Set the split model per deal. Payment orders use Razorpay Route to pay each party automatically.</p></div></div>
       <div id="bookingList"></div>
@@ -185,6 +192,7 @@
 <script src="/js/api.js"></script>
 <script src="/js/comms.js"></script>
 <script src="/js/admin-plots.js"></script>
+<script src="/js/admin-seekers.js"></script>
 <script src="/js/admin.js"></script>
 </body>
 </html>

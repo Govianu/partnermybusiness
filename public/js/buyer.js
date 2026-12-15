@@ -2,6 +2,7 @@
 (async function () {
   const user = await guard('buyer');
   if (!user) return;
+  window.__buyer = user;
   const TYPES = { event_manager: 'Event manager', company: 'Company', individual: 'Individual' };
   const type = TYPES[user.buyer?.type] || 'Buyer';
   fillWho(user, user.name);
@@ -14,20 +15,21 @@
     const unsigned = cta && !cta.accepted;
     document.getElementById('ctaBar').innerHTML = `<div class="ctabar" style="--accent:#1B3A9E;--accent-soft:#E6EBFA">
     <div class="ctabar-who"><span class="ctabar-icon" aria-hidden="true">🔎</span>
-      <span><strong>${esc(user.buyer?.company || user.name)}</strong><small>${unsigned ? 'Sign your CTA and we share pictures of spaces that fit' : esc(type)}</small></span></div>
+      <span><strong>${esc(user.buyer?.company || user.name)}</strong><small>${unsigned ? 'Sign your CTA and see pictures of the spaces we pick for you' : esc(type)}</small></span></div>
     <div class="ctabar-actions">
-      <a class="btn ghost" href="#requests">My requests</a>
+      <a class="btn ghost" href="#requests">My bookings</a>
       ${unsigned ? '<a class="btn ctabar-main" href="#cta">Sign my CTA</a>' : '<button class="btn ctabar-main" type="button" data-find-for-me>Find it for me</button>'}
     </div></div>`;
   };
   drawBar();
-  api('/seeker-cta').then(r => { cta = r.full; drawBar(); if (!cta.accepted && !location.hash) location.hash = 'cta'; }).catch(() => {});
+  api('/seeker-cta').then(r => { cta = r.full; drawBar(); }).catch(() => {});
+  Seeker.refresh();   // the badge on Spaces for you
 
   // My CTA: short seeker terms, one "I agree" box and a typed name (utils/ctaSeeker.js)
   function drawCta(el, f) {
     const a = f.accepted;
     el.innerHTML = `<div class="cta-status">${a
-        ? `<span class="pill approved">Signed</span> <span class="meta">Signed by ${esc(a.name)} on ${fmtDate(a.at)}. Our team is sharing pictures and details of spaces that fit on WhatsApp. A copy was emailed to you.</span>`
+        ? `<span class="pill approved">Signed</span> <span class="meta">Signed by ${esc(a.name)} on ${fmtDate(a.at)}. You’ll see the spaces our team picks for you in <a href="#spaces">Spaces for you</a>, as slides. A copy was emailed to you.</span>`
         : `<span class="pill pending">Not signed yet</span> <span class="meta">Read the terms, then sign at the bottom. As soon as you sign, we share pictures of the spaces. ${esc(f.version)}.</span>`}</div>
       <div class="cta-full">
         <h3>Your summary</h3>
@@ -61,8 +63,8 @@
       try {
         const consents = Object.fromEntries([...form.querySelectorAll('[data-optional]')].map(i => [i.dataset.optional, i.checked]));
         const r = await api('/seeker-cta/accept', { method: 'POST', body: { version: f.version, agreeAll: form.agreeAll.checked, name: form.signName.value, designation: form.designation.value, consents } });
-        cta = r.full; drawBar(); drawCta(el, cta);
-        if (typeof toast === 'function') toast('Signed. Our team will share pictures of the spaces on WhatsApp.');
+        cta = r.full; drawBar(); drawCta(el, cta); Seeker.refresh();
+        if (typeof toast === 'function') toast('Signed. You’ll see the spaces we pick for you in Spaces for you.');
       } catch (ex) { form.querySelector('.error-box').textContent = ex.message; sync(); }
     });
   }
@@ -82,7 +84,9 @@
   document.addEventListener('market:requested', () => { location.hash = 'requests'; });
   initViews(view => {
     if (view === 'find' && !browse) browse = Market.renderBrowse(document.getElementById('findBox'), { user });
-    if (view === 'requests') Market.renderMyRequests(document.getElementById('myRequestsBox'));
+    if (view === 'requests') { Seeker.renderBookings(); Market.renderMyRequests(document.getElementById('myRequestsBox')); }
+    if (view === 'spaces') Seeker.renderSpaces();
+    if (view === 'want') Seeker.renderWant();
     if (view === 'cta') renderCta();
   });
 })();

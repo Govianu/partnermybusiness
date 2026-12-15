@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/growth.css">
   <link rel="stylesheet" href="/css/market.css">
+  <link rel="stylesheet" href="/css/seeker.css">
 </head>
 <body>
 <div class="shell">
@@ -25,9 +26,11 @@
       <span id="whoStatus"></span>
     </div>
     <nav class="nav" aria-label="Dashboard">
+      <a href="#spaces" data-view="spaces">Spaces for you <span class="count-badge" id="spacesBadge" hidden></span></a>
+      <a href="#want" data-view="want">What I want</a>
+      <a href="#requests" data-view="requests">My bookings</a>
       <a href="#find" data-view="find">Find &amp; book</a>
       <a href="#cta" data-view="cta">My CTA</a>
-      <a href="#requests" data-view="requests">My requests</a>
       <a href="#profile" data-view="profile">Profile</a>
     </nav>
     <div class="side-foot"><button class="link-btn" onclick="logout()">Log out</button></div>
@@ -36,8 +39,18 @@
   <main class="main">
     <div class="ctabar-wrap" id="ctaBar"></div>
 
-    <section id="view-find">
-      <p class="hello-line"><strong id="hello">Hello</strong> <span class="meta">Find spaces and professionals. When a seller accepts, our team approves the match and coordinates everything for you.</span></p>
+    <section id="view-spaces">
+      <p class="hello-line"><strong id="hello">Hello</strong> <span class="meta">Spaces our team picked for you, with pictures. Flip through them like slides and book the one you like.</span></p>
+      <div id="spacesBox"><p class="meta">Loading…</p></div>
+    </section>
+
+    <section id="view-want" hidden>
+      <div class="view-head"><div><h1>What I want</h1><p>Tell us what you’re looking for and add a few sample pictures of the kind of space you like. Our team uses them to pick spaces for you.</p></div></div>
+      <div id="wantBox"><p class="meta">Loading…</p></div>
+    </section>
+
+    <section id="view-find" hidden>
+      <p class="hello-line"><span class="meta">Find spaces and professionals. When a seller accepts, our team approves the match and coordinates everything for you.</span></p>
       <div id="findBox"></div>
     </section>
 
@@ -47,7 +60,9 @@
     </section>
 
     <section id="view-requests" hidden>
-      <div class="view-head"><div><h1>My requests</h1><p>Each request goes to the seller. When they accept, our team approves the match and coordinates everything for you. You’ll see each step here and by email.</p></div></div>
+      <div class="view-head"><div><h1>My bookings</h1><p>Spaces you asked to book, and requests you sent from Find &amp; book. Our team confirms each one with the owner; you’ll see each step here and by email.</p></div></div>
+      <div id="myBookingsBox"></div>
+      <h2 class="sk-h2">Requests from Find &amp; book</h2>
       <div id="myRequestsBox"></div>
     </section>
 
@@ -60,6 +75,7 @@
 </div>
 <script src="/js/api.js"></script>
 <script src="/js/market.js"></script>
+<script src="/js/seeker.js"></script>
 <script src="/js/buyer.js"></script>
 <script src="/js/kyc.js"></script>
 </body>

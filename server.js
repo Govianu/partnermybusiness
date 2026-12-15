@@ -29,7 +29,8 @@ app.use('/api/payments', require('./routes/payments'));
 app.use('/api/public', require('./routes/public'));
 app.use('/api/enquiry', require('./routes/enquiry'));
 app.use('/api/growth', require('./routes/growth'));
-app.use('/api/seeker-cta', require('./routes/seekerCta'));   // space seekers sign their CTA in the buyer dashboard
+app.use('/api/seeker-cta', require('./routes/seekerCta'));
+app.use('/api/seeker', require('./routes/seeker'));   // seekers: sample pictures, spaces shortlisted for them (slides), bookings   // space seekers sign their CTA in the buyer dashboard
 app.use('/api/kyc', require('./routes/kyc'));
 app.use('/api/market', require('./routes/market').router);
 app.use('/api/plots', require('./routes/plots'));   // Places: uploads from business dashboards, team approval with KYC, public listing

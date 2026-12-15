@@ -5,7 +5,7 @@ module.exports = createModel('Media', {
   enums: {
     kind: [
       'intro_video', 'training_video', 'course_pdf', 'portfolio_image', 'portfolio_slides',
-      'business_video', 'business_image', 'business_menu', 'business_slides'
+      'business_video', 'business_image', 'business_menu', 'business_slides', 'seeker_sample', 'shortlist_image'
     ],
     status: ['pending', 'approved', 'rejected']
   },
