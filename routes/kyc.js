@@ -31,7 +31,8 @@ router.post('/docs/:kind', rateLimit(20, 60 * 60 * 1000), uploadMiddleware, asyn
 // "All filled, send to PMB": everything goes to info@partnermybusiness.ai with the documents attached
 router.post('/submit', rateLimit(10, 60 * 60 * 1000), async (req, res) => {
   const u = req.user;
-  if (!kyc.idComplete(u)) throw fail(`Fill in these first: ${kyc.kycSummary(u).idMissing.join(', ')}.`);
+  // the KYC goes only when it is complete: Aadhaar, PAN, bank details, their documents and (space owners) the legal opinion
+  if (!kyc.kycComplete(u)) throw fail(`Fill in these first: ${kyc.kycSummary(u).missing.join(', ')}.`);
   const result = await kyc.sendTeamKyc(u);
   if (result?.error) {
     const { sendFailureMessage } = require('../utils/mailer');
@@ -39,6 +40,8 @@ router.post('/submit', rateLimit(10, 60 * 60 * 1000), async (req, res) => {
   }
   u.kyc.submittedAt = new Date().toISOString();
   await u.save();
+  // the Hub: a complete KYC (with the legal opinion) is needed before the team takes a space owner forward
+  if (u.phone) require('../utils/hubNotify').notifyHub({ type: 'kyc', complete: true, legal: kyc.needsLegal(u.role), phone: u.phone, name: u.name, email: u.email });
   res.json({ kyc: kyc.kycSummary(u) });
 });
 

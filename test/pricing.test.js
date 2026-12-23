@@ -44,7 +44,7 @@ test('the numbers', () => {
 });
 
 test('each side sees only its own price, PMB keeps 25 + 25', async () => {
-  const KYC = { aadhaarLast4: '9012', pan: 'ABCDE1234F', accountName: 'T', accountNumber: '123456789012', ifsc: 'HDFC0001234', docs: { aadhaar: { key: 'a' }, pan: { key: 'p' }, bank: { key: 'b' } } };
+  const KYC = { aadhaarLast4: '9012', pan: 'ABCDE1234F', accountName: 'T', accountNumber: '123456789012', ifsc: 'HDFC0001234', docs: { aadhaar: { key: 'a' }, pan: { key: 'p' }, bank: { key: 'b' }, legal: { key: 'l' } } };
   const owner = await User.create({ role: 'business', name: 'Ravi Kumar', email: 'ravi@example.com', phone: '+91 90000 00001', status: 'approved', business: { businessName: 'Ravi Hall' },
     kyc: KYC, ctaAcceptance: { version: require('../utils/ctaFull').CTA_VERSION } });
   const seeker = await User.create({ role: 'buyer', name: 'Asha Rao', email: 'asha@example.com', status: 'approved', buyer: { type: 'company' },
