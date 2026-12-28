@@ -503,8 +503,11 @@
     });
     const tplSel = dr.querySelector('[data-tpl]');
     if (tplSel) {
-      hub('/templates').then((t) => { tplSel.innerHTML = '<option value="">Choose a template…</option>' + t.filter((x) => x.status === 'approved' && !x.variables.length && !x.headerFormat).map((x) => `<option>${esc(x.name)}</option>`).join(''); }).catch(() => { tplSel.innerHTML = '<option value="">Templates: Hub admins only</option>'; });
-      dr.querySelector('[data-send-tpl]').addEventListener('click', () => tplSel.value && run(() => hub(`/leads/${encodeURIComponent(phone)}/send`, { method: 'POST', body: { template: tplSel.value } }), 'Template sent').then(() => openLead(phone)));
+      // templates with a {{name}} / {{centre}} blank are filled in from the lead (first name / business name)
+      const FILL = ['name', 'centre'], full = String(l.name || '').trim();
+      const tplVars = { name: (full.split(/\s+/)[0] || 'there').slice(0, 30), centre: (full.split(/\s[-|–]\s|\|/)[0] || 'there').trim().slice(0, 50) };
+      hub('/templates').then((t) => { tplSel.innerHTML = '<option value="">Choose a template…</option>' + t.filter((x) => x.status === 'approved' && !x.headerFormat && x.variables.every((v) => FILL.includes(v))).map((x) => `<option>${esc(x.name)}</option>`).join(''); }).catch(() => { tplSel.innerHTML = '<option value="">Templates: Hub admins only</option>'; });
+      dr.querySelector('[data-send-tpl]').addEventListener('click', () => tplSel.value && run(() => hub(`/leads/${encodeURIComponent(phone)}/send`, { method: 'POST', body: { template: tplSel.value, templateBody: tplVars } }), 'Template sent').then(() => openLead(phone)));
     }
   }
 
