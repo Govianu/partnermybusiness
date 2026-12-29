@@ -40,6 +40,9 @@ function profileName(value) {
 router.post('/', rateLimit(5, 10 * 60 * 1000), async (req, res) => {
   const b = req.body || {};
   if (str(b['bot-field'])) return res.json({ ok: true }); // honeypot: quietly ignore bots
+  // spam (betting / crypto / SEO offers, links in the name, foreign scripts): quietly ignored like the bots
+  const spamText = [b.name, b.message, b.business, b.plan].map(str).join(' ');
+  if (/https?:\/\/|www\./i.test(str(b.name)) || /\b(casino|betting|1xbet|bet365|crypto|bitcoin|forex|porn|viagra|cialis|backlinks?|seo services?|promo ?code|bonus code|loan offer)\b/i.test(spamText) || /[\u0400-\u04FF\u4E00-\u9FFF\u3040-\u30FF]/.test(spamText)) return res.json({ ok: true });
 
   const role = str(b.role);
   const name = str(b.name).slice(0, 120);
